@@ -630,6 +630,17 @@ button.stat{min-height:116px!important}
   .stamp:not(.st-in){top:3px;right:4px;font-size:11px;padding:3px 6px 3px 9px;border-width:2.5px}
   button.stat{min-height:106px!important}
 }
+@media (max-width:640px){
+  .statwrap{padding-left:10px;padding-right:10px}
+  .stats{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+  .stat.fmtbtn{grid-column:auto!important}
+  button.stat{padding:9px 2px 7px!important;min-height:76px!important;border-radius:11px}
+  button.stat b{font-size:12.5px!important;line-height:1.15!important;letter-spacing:-.01em}
+  button.stat span{font-size:10px!important;line-height:1.2!important;margin-top:1px}
+  button.stat .cue::before{font-size:10px}
+  button.stat .cue{padding-top:2px}
+  button.stat .cue svg{width:11px;height:11px}
+}
 </style>
 </head>
 <body>
