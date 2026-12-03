@@ -641,6 +641,37 @@ button.stat{min-height:116px!important}
   button.stat .cue{padding-top:2px}
   button.stat .cue svg{width:11px;height:11px}
 }
+.statwrap{position:sticky!important;top:var(--tbh,52px);z-index:90!important;max-width:none!important;margin:-22px 0 0!important;padding:0 max(16px,calc((100% - 900px)/2 + 16px))!important}
+.statwrap.stuck{background:var(--cream);padding-top:6px!important;padding-bottom:6px!important;margin-bottom:var(--sbd,0px)!important;box-shadow:0 8px 14px -8px rgba(20,33,61,.4);border-bottom:1px solid var(--card-border)}
+.statwrap.stuck button.stat{height:62px!important;min-height:0!important;padding:6px 2px 4px!important;justify-content:flex-start!important}
+.statwrap.stuck button.stat .cue{display:flex!important;padding-top:1px!important;margin-top:auto!important}
+.statwrap.stuck button.stat .cue::before{display:none!important}
+.statwrap.stuck button.stat .cue svg{width:12px;height:12px}
+.statwrap.stuck button.stat b{font-size:14.5px!important;line-height:1.15!important}
+.statwrap.stuck button.stat span{font-size:10.5px!important;margin-top:0!important}
+.panelwrap{max-width:900px;margin:0 auto;padding:0 16px}
+#statPanel,#formatSec,#seasonSec{scroll-margin-top:calc(var(--tbh,52px) + var(--sbh,60px) + 10px)}
+#banterPanel,.bscope{scroll-margin-top:calc(var(--tbh,52px) + 6px)}
+@media (max-width:640px){
+  .statwrap{padding:0 10px!important}
+  .panelwrap{padding:0 10px}
+  .statwrap.stuck button.stat{height:56px!important}
+  .statwrap.stuck button.stat b{font-size:11.5px!important}
+  .statwrap.stuck button.stat span{font-size:9px!important}
+}
+button.stat{border:2px solid #1E3358!important;border-bottom:3px solid #C9A227!important;box-shadow:0 3px 8px rgba(20,33,61,.18)!important}
+button.stat[aria-expanded="true"]{border-color:#C9A227!important;border-bottom-color:#8A6F14!important;box-shadow:0 0 0 1px #C9A227,0 3px 8px rgba(20,33,61,.18)!important}
+
+/* purse centered in title block */
+button.stat[data-s="purse"] b{margin-top:4px}
+@media (max-width:640px){button.stat[data-s="purse"] b{margin-top:2px}}
+.statwrap.stuck button.stat[data-s="purse"] b{margin-top:3px}
+/* selected tile: strong differentiation */
+button.stat[aria-expanded="true"]{background:#F3E6BC!important;border-color:#C9A227!important;border-bottom-color:#8A6F14!important;box-shadow:0 0 0 3px #C9A227,0 6px 14px rgba(20,33,61,.22)!important;transform:translateY(-1px)}
+button.stat[aria-expanded="true"] b{color:#14213D!important}
+button.stat[aria-expanded="true"] span{color:#5A4A12!important}
+button.stat[aria-expanded="true"] .cue,button.stat[aria-expanded="true"] .cue *{color:#14213D!important;stroke:#14213D}
+button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
 </style>
 </head>
 <body>
@@ -751,8 +782,8 @@ button.stat{min-height:116px!important}
   <button type="button" class="stat" data-s="weeks" aria-expanded="false" aria-controls="statPanel"><b>View<br>Schedule</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
   <button type="button" class="stat" data-s="purse" aria-expanded="false" aria-controls="statPanel"><b>$9,000</b><span>Purse</span><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
 </div>
-<div id="statPanel" class="spanel" role="region" aria-label="Details" hidden></div>
 </div>
+<div class="panelwrap"><div id="statPanel" class="spanel" role="region" aria-label="Details" hidden></div></div>
 
 <div class="wrap">
 
@@ -1021,7 +1052,7 @@ function openP(k,btn){
 }
 document.addEventListener('click',function(e){
   var t=e.target.closest('button');
-  if(t&&t.classList.contains('stat')){if(t.dataset.go){var g=document.getElementById(t.dataset.go);if(g)g.scrollIntoView({behavior:'smooth',block:'start'});return}if(cur!==t.dataset.s)openP(t.dataset.s,t);return}
+  if(t&&t.classList.contains('stat')){if(t.dataset.go){var g=document.getElementById(t.dataset.go);if(g)g.scrollIntoView({behavior:'smooth',block:'start'});return}if(cur!==t.dataset.s)openP(t.dataset.s,t);setTimeout(function(){window.revealPanel&&window.revealPanel()},30);return}
   if(t&&t.classList.contains('goWk')){st.wk=+t.dataset.wk;st.bye=null;renderWeek();return}
 });
 openP('divisions');
@@ -1638,8 +1669,32 @@ setInterval(updateSeasonTicker, 1000);
     if(k==='format'){document.getElementById('formatSec').scrollIntoView({behavior:'smooth',block:'start'});return}
     var s=document.querySelector('button.stat[data-s="'+k+'"]');
     if(s&&s.getAttribute('aria-expanded')!=='true')s.click();
-    setTimeout(function(){document.querySelector('.statwrap').scrollIntoView({behavior:'smooth',block:'start'})},30);
+    setTimeout(function(){window.revealPanel&&window.revealPanel()},30);
   });
+})();
+
+(function(){
+  var tb=document.querySelector('.topbar'),sw=document.querySelector('.statwrap'),root=document.documentElement,ticking=false;
+  if(!tb||!sw)return;
+  function upd(){ticking=false;var tbh=tb.offsetHeight;var s=sw.getBoundingClientRect().top<=tbh+0.5&&window.scrollY>0;if(sw.classList.contains('stuck')!==s)sw.classList.toggle('stuck',s)}
+  function measure(){
+    var was=sw.classList.contains('stuck');
+    sw.classList.remove('stuck');var nat=sw.offsetHeight;sw.classList.add('stuck');var stk=sw.offsetHeight;
+    if(!was)sw.classList.remove('stuck');
+    var tbh=tb.offsetHeight;
+    root.style.setProperty('--tbh',tbh+'px');root.style.setProperty('--sbd',(nat-stk)+'px');root.style.setProperty('--sbh',stk+'px');
+    window.__stickyOff=tbh+stk;upd();
+  }
+  window.revealPanel=function(){
+    var p=document.getElementById('statPanel');if(!p)return;
+    var off=(window.__stickyOff||110)+10,r=p.getBoundingClientRect();
+    if(r.top<off||r.top>window.innerHeight*0.55)window.scrollTo({top:r.top+window.scrollY-off,behavior:'smooth'});
+  };
+  window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(upd)}},{passive:true});
+  window.addEventListener('resize',measure);
+  if(window.ResizeObserver)new ResizeObserver(measure).observe(tb);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
+  measure();
 })();
 </script>
 </body>
