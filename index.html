@@ -459,6 +459,16 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .banter-textarea{width:100%;font-family:'Inter',sans-serif;font-size:16px;padding:10px 12px;border-radius:6px;border:1px solid var(--card-border);resize:none;box-sizing:border-box;background:var(--paper);color:var(--ink);}
   .banter-composer-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
   .banter-charcount{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);}
+
+  .banter-photo-btn{display:inline-flex;align-items:center;gap:6px;font:600 12px Inter,sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--card-border);border-radius:999px;padding:7px 12px;cursor:pointer}
+  .banter-photo-btn:hover{border-color:var(--gold)}
+  .banter-photo-prev{position:relative;display:inline-block;margin-top:8px}
+  .banter-photo-prev img{display:block;max-height:110px;max-width:100%;border-radius:8px;border:1px solid var(--card-border)}
+  .banter-photo-prev button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:0;background:#14213D;color:#fff;font-size:12px;cursor:pointer}
+  .banter-comment-img{display:block;margin-top:8px;max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--card-border);cursor:zoom-in}
+  .banter-lightbox{display:none;position:fixed;inset:0;z-index:100000;background:rgba(10,16,32,.92);align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+  .banter-lightbox.open{display:flex}
+  .banter-lightbox img{max-width:100%;max-height:100%;border-radius:8px}
   .banter-error{color:#B5482A;font-size:12px;margin-top:8px;font-family:'Inter',sans-serif;}
   .banter-feed{display:flex;flex-direction:column;max-height:440px;overflow-y:auto;}
   .banter-comment{padding:12px 4px;border-bottom:1px dashed var(--card-border);}
@@ -470,13 +480,14 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .banter-comment-time{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-soft);}
   .banter-comment-text{font-family:'Inter',sans-serif;font-size:13.5px;color:var(--ink);line-height:1.5;overflow-wrap:anywhere;word-break:break-word;}
   .banter-reactions{display:flex;gap:6px;margin-top:6px;}
-  .banter-like-btn, .banter-dislike-btn{
+  .banter-like-btn, .banter-dislike-btn, .banter-laugh-btn{
     margin-top:0;background:none;border:1px solid var(--card-border);border-radius:14px;
     padding:3px 10px;font-family:'Inter',sans-serif;font-size:12px;color:var(--ink-soft);
     cursor:pointer;line-height:1.4;
   }
-  .banter-like-btn:hover, .banter-dislike-btn:hover{background:var(--paper);}
+  .banter-like-btn:hover, .banter-dislike-btn:hover, .banter-laugh-btn:hover{background:var(--paper);}
   .banter-like-btn.liked{background:#EAF6EC;border-color:var(--green-mid);color:var(--green-dark);font-weight:600;}
+  .banter-laugh-btn.laughed{background:#FFF6D6;border-color:#C9A227;color:#7A5C00;font-weight:600;}
   .banter-dislike-btn.disliked{background:#FBEAE6;border-color:#B5482A;color:#B5482A;font-weight:600;}
   .banter-loading{padding:20px 4px;text-align:center;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;font-size:12px;}
 
@@ -717,7 +728,10 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
           Posting as <strong id="banterIdentityName"></strong> · <button type="button" id="banterSwitchBtn" class="banter-switch-link">Not you?</button>
         </div>
         <textarea id="banterText" class="banter-textarea" placeholder="What would you like to say?" maxlength="280" rows="2"></textarea>
+        <div class="banter-photo-prev" id="banterPhotoPrev" style="display:none;"><img id="banterPhotoThumb" alt="Photo to post"><button type="button" id="banterPhotoRemove" aria-label="Remove photo">✕</button></div>
+        <input type="file" id="banterPhotoInput" accept="image/*" style="display:none;">
         <div class="banter-composer-footer">
+          <button type="button" id="banterPhotoBtn" class="banter-photo-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Photo</button>
           <span class="banter-charcount"><span id="banterCharCount">280</span> left</span>
           <button id="banterPostBtn" class="cb-btn gold">Post</button>
         </div>
@@ -730,6 +744,7 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
   </div>
 </div>
 
+<div class="banter-lightbox" id="banterLightbox"><img id="banterLightboxImg" alt=""></div>
 <div class="banter-pin-overlay" id="banterPinOverlay">
   <div class="banter-pin-modal">
     <div class="banter-pin-modal-title" id="banterPinModalTitle">Enter Your PIN</div>
@@ -1285,14 +1300,55 @@ async function verifyOrClaimIdentity(name, pin){
   return { ok:true };
 }
 
+let banterImg = null;
+function setBanterImg(d){
+  banterImg = d || null;
+  document.getElementById('banterPhotoPrev').style.display = d ? 'inline-block' : 'none';
+  if(d) document.getElementById('banterPhotoThumb').src = d;
+  document.getElementById('banterPhotoInput').value = '';
+}
+function shrinkImage(file){
+  return new Promise((res,rej)=>{
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = ()=>{
+      const M = 900, k = Math.min(1, M/Math.max(im.width, im.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.width*k); c.height = Math.round(im.height*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      let q = .72, out = c.toDataURL('image/jpeg', q);
+      while(out.length > 700000 && q > .35){ q -= .1; out = c.toDataURL('image/jpeg', q); }
+      out.length > 900000 ? rej(new Error('big')) : res(out);
+    };
+    im.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error('bad')); };
+    im.src = url;
+  });
+}
+document.getElementById('banterPhotoBtn').addEventListener('click', ()=>document.getElementById('banterPhotoInput').click());
+document.getElementById('banterPhotoRemove').addEventListener('click', ()=>setBanterImg(null));
+document.getElementById('banterPhotoInput').addEventListener('change', async (e)=>{
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  const errorEl = document.getElementById('banterError'); errorEl.style.display='none';
+  try { setBanterImg(await shrinkImage(f)); }
+  catch(err){ errorEl.textContent = "Couldn't use that photo — try a different one."; errorEl.style.display='block'; }
+});
+document.getElementById('banterLightbox').addEventListener('click', ()=>document.getElementById('banterLightbox').classList.remove('open'));
+document.getElementById('banterFeed').addEventListener('click', (e)=>{
+  const im = e.target.closest('.banter-comment-img'); if(!im) return;
+  document.getElementById('banterLightboxImg').src = im.src;
+  document.getElementById('banterLightbox').classList.add('open');
+});
+
 async function claimOrVerifyAndPost(name, pin, text){
   const result = await verifyOrClaimIdentity(name, pin);
   if(!result.ok) return result;
-  await banterDb.collection('banterComments').add({
+  const doc = {
     name: name,
     text: text.slice(0,280),
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
-  });
+  };
+  if(banterImg) doc.image = banterImg;
+  await banterDb.collection('banterComments').add(doc);
   return { ok:true };
 }
 
@@ -1300,13 +1356,13 @@ async function toggleCommentReaction(commentId, type){
   if(!banterDb) return;
   const deviceId = getDeviceReactionId();
   const commentRef = banterDb.collection('banterComments').doc(commentId);
-  const otherType = type === 'like' ? 'dislikes' : 'likes';
-  const thisType = type === 'like' ? 'likes' : 'dislikes';
+  const otherType = type === 'like' ? 'dislikes' : (type === 'dislike' ? 'likes' : null);
+  const thisType = type === 'like' ? 'likes' : (type === 'dislike' ? 'dislikes' : 'laughs');
   try {
     const doc = await commentRef.get();
     const data = (doc.exists && doc.data()) || {};
     const thisMap = data[thisType] || {};
-    const otherMap = data[otherType] || {};
+    const otherMap = otherType ? (data[otherType] || {}) : {};
     const update = {};
     if(thisMap[deviceId]){
       update[thisType + '.' + deviceId] = firebase.firestore.FieldValue.delete();
@@ -1352,7 +1408,7 @@ async function postBanterComment(){
 
   if(!name){ errorEl.textContent='Pick your name first.'; errorEl.style.display='block'; return; }
   if(!ROSTER_NAMES.includes(name)){ errorEl.textContent='Pick your name from the suggestions list.'; errorEl.style.display='block'; return; }
-  if(!text){ errorEl.textContent='Type something to post.'; errorEl.style.display='block'; return; }
+  if(!text && !banterImg){ errorEl.textContent='Type something or add a photo to post.'; errorEl.style.display='block'; return; }
 
   const saved = getSavedIdentity();
   if(saved && saved.name === name && saved.pin){
@@ -1363,6 +1419,7 @@ async function postBanterComment(){
       const result = await claimOrVerifyAndPost(name, saved.pin, text);
       if(result.ok){
         document.getElementById('banterText').value = '';
+        setBanterImg(null);
         updateBanterCharCount();
       } else {
         errorEl.textContent = result.message; errorEl.style.display='block';
@@ -1407,6 +1464,7 @@ document.getElementById('banterPinContinueBtn').addEventListener('click', async 
     if(result.ok){
       closeBanterPinModal();
       document.getElementById('banterText').value = '';
+      setBanterImg(null);
       updateBanterCharCount();
       applyBanterIdentityUI();
     } else {
@@ -1448,6 +1506,9 @@ function renderBanterComments(snapshot){
     const dislikes = c.dislikes || {};
     const likeCount = Object.keys(likes).length;
     const dislikeCount = Object.keys(dislikes).length;
+    const laughs = c.laughs || {};
+    const laughCount = Object.keys(laughs).length;
+    const hasLaughed = laughs[deviceId];
     const hasLiked = likes[deviceId];
     const hasDisliked = dislikes[deviceId];
     return `<div class="banter-comment">
@@ -1456,9 +1517,11 @@ function renderBanterComments(snapshot){
         <span class="banter-comment-time">${formatBanterTime(c.createdAt)}</span>
         ${deleteBtn}
       </div>
-      <div class="banter-comment-text">${escapeHtml(c.text||'')}</div>
+      ${c.text?`<div class="banter-comment-text">${escapeHtml(c.text)}</div>`:''}
+      ${(c.image&&/^data:image\/jpeg;base64,/.test(c.image))?`<img class="banter-comment-img" src="${c.image}" alt="Photo from ${escapeHtml(c.name||'')}" loading="lazy">`:''}
       <div class="banter-reactions">
         <button type="button" class="banter-like-btn${hasLiked ? ' liked' : ''}" data-id="${doc.id}">👍${likeCount > 0 ? ' ' + likeCount : ''}</button>
+        <button type="button" class="banter-laugh-btn${hasLaughed ? ' laughed' : ''}" data-id="${doc.id}">😂${laughCount > 0 ? ' ' + laughCount : ''}</button>
         <button type="button" class="banter-dislike-btn${hasDisliked ? ' disliked' : ''}" data-id="${doc.id}">👎${dislikeCount > 0 ? ' ' + dislikeCount : ''}</button>
       </div>
     </div>`;
@@ -1480,6 +1543,8 @@ document.getElementById('banterFeed').addEventListener('click', (e)=>{
   if(deleteBtn){ deleteBanterComment(deleteBtn.dataset.id); return; }
   const likeBtn = e.target.closest('.banter-like-btn');
   if(likeBtn){ toggleCommentReaction(likeBtn.dataset.id, 'like'); return; }
+  const laughBtn = e.target.closest('.banter-laugh-btn');
+  if(laughBtn){ toggleCommentReaction(laughBtn.dataset.id, 'laugh'); return; }
   const dislikeBtn = e.target.closest('.banter-dislike-btn');
   if(dislikeBtn){ toggleCommentReaction(dislikeBtn.dataset.id, 'dislike'); return; }
 });
