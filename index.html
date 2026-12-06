@@ -465,6 +465,10 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .banter-photo-prev{position:relative;display:inline-block;margin-top:8px}
   .banter-photo-prev img{display:block;max-height:110px;max-width:100%;border-radius:8px;border:1px solid var(--card-border)}
   .banter-photo-prev button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:0;background:#14213D;color:#fff;font-size:12px;cursor:pointer}
+  .banter-video-prev{position:relative;display:inline-block;margin-top:8px}
+  .banter-video-prev video{display:block;max-height:110px;max-width:100%;border-radius:8px;border:1px solid var(--card-border);background:#000}
+  .banter-video-prev button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:0;background:#14213D;color:#fff;font-size:12px;cursor:pointer}
+  .banter-comment-vid{display:block;margin-top:8px;max-width:100%;max-height:340px;border-radius:8px;border:1px solid var(--card-border);background:#000}
   .banter-comment-img{display:block;margin-top:8px;max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--card-border);cursor:zoom-in}
   .banter-lightbox{display:none;position:fixed;inset:0;z-index:100000;background:rgba(10,16,32,.92);align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
   .banter-lightbox.open{display:flex}
@@ -767,9 +771,10 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
         </div>
         <div class="banter-ta-wrap"><textarea id="banterText" class="banter-textarea" placeholder="What would you like to say? Type @ and a name to tag someone" maxlength="280" rows="2"></textarea><div class="banter-name-suggestions" id="banterMentionBox"></div></div>
         <div class="banter-photo-prev" id="banterPhotoPrev" style="display:none;"><img id="banterPhotoThumb" alt="Photo to post"><button type="button" id="banterPhotoRemove" aria-label="Remove photo">✕</button></div>
-        <input type="file" id="banterPhotoInput" accept="image/*" style="display:none;">
+        <div class="banter-video-prev" id="banterVideoPrev" style="display:none;"><video id="banterVideoThumb" muted playsinline></video><button type="button" id="banterVideoRemove" aria-label="Remove video">✕</button></div>
+        <input type="file" id="banterPhotoInput" accept="image/*,video/*" style="display:none;">
         <div class="banter-composer-footer">
-          <button type="button" id="banterPhotoBtn" class="banter-photo-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Photo</button>
+          <button type="button" id="banterPhotoBtn" class="banter-photo-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Photo / Video</button>
           <span class="banter-charcount"><span id="banterCharCount">280</span> left</span>
           <button id="banterPostBtn" class="cb-btn gold">Post</button>
         </div>
@@ -1114,6 +1119,7 @@ openP('divisions');
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script>
 const ADMIN_PIN = "9512";
 const EXPORT_DATE = "2026-12-02T17:00:00.000Z";
@@ -1338,6 +1344,35 @@ async function verifyOrClaimIdentity(name, pin){
 }
 
 let banterImg = null;
+let banterVideoFile = null;
+const MAX_VIDEO_MB = 50, MAX_VIDEO_SEC = 60;
+function setBanterVideo(f){
+  banterVideoFile = f || null;
+  const prev = document.getElementById('banterVideoPrev'), v = document.getElementById('banterVideoThumb');
+  if(f){ v.src = URL.createObjectURL(f); prev.style.display = 'inline-block'; }
+  else { try{ if(v.src) URL.revokeObjectURL(v.src); }catch(e){} v.removeAttribute('src'); prev.style.display = 'none'; }
+  document.getElementById('banterPhotoInput').value = '';
+}
+function checkVideo(file){
+  return new Promise((res,rej)=>{
+    if(file.size > MAX_VIDEO_MB*1024*1024) return rej(new Error('That video is too big — keep it under '+MAX_VIDEO_MB+' MB (about '+MAX_VIDEO_SEC+' seconds).'));
+    const url = URL.createObjectURL(file), v = document.createElement('video');
+    v.preload = 'metadata';
+    v.onloadedmetadata = ()=>{ URL.revokeObjectURL(url); v.duration > MAX_VIDEO_SEC+1 ? rej(new Error('Videos can be up to '+MAX_VIDEO_SEC+' seconds.')) : res(); };
+    v.onerror = ()=>{ URL.revokeObjectURL(url); res(); };
+    v.src = url;
+  });
+}
+async function uploadBanterVideo(file, onProgress){
+  if(typeof firebase === 'undefined' || !firebase.storage) throw new Error('no storage');
+  const ext = (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5) || 'mp4';
+  const ref = firebase.storage().ref('chatter-videos/' + Date.now() + '-' + Math.random().toString(36).slice(2,8) + '.' + ext);
+  const task = ref.put(file, { contentType: file.type || 'video/mp4' });
+  await new Promise((res,rej)=>{
+    task.on('state_changed', snap=>{ if(onProgress) onProgress(Math.round(100*snap.bytesTransferred/snap.totalBytes)); }, rej, res);
+  });
+  return await ref.getDownloadURL();
+}
 function setBanterImg(d){
   banterImg = d || null;
   document.getElementById('banterPhotoPrev').style.display = d ? 'inline-block' : 'none';
@@ -1363,10 +1398,16 @@ function shrinkImage(file){
 }
 document.getElementById('banterPhotoBtn').addEventListener('click', ()=>document.getElementById('banterPhotoInput').click());
 document.getElementById('banterPhotoRemove').addEventListener('click', ()=>setBanterImg(null));
+document.getElementById('banterVideoRemove').addEventListener('click', ()=>setBanterVideo(null));
 document.getElementById('banterPhotoInput').addEventListener('change', async (e)=>{
   const f = e.target.files && e.target.files[0]; if(!f) return;
   const errorEl = document.getElementById('banterError'); errorEl.style.display='none';
-  try { setBanterImg(await shrinkImage(f)); }
+  if(f.type && f.type.indexOf('video/') === 0){
+    try { await checkVideo(f); setBanterImg(null); setBanterVideo(f); }
+    catch(err){ errorEl.textContent = err.message || "Couldn't use that video — try a different one."; errorEl.style.display='block'; }
+    return;
+  }
+  try { setBanterVideo(null); setBanterImg(await shrinkImage(f)); }
   catch(err){ errorEl.textContent = "Couldn't use that photo — try a different one."; errorEl.style.display='block'; }
 });
 document.getElementById('banterLightbox').addEventListener('click', ()=>document.getElementById('banterLightbox').classList.remove('open'));
@@ -1500,6 +1541,10 @@ async function claimOrVerifyAndPost(name, pin, text){
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   if(banterImg) doc.image = banterImg;
+  if(banterVideoFile){
+    const pb = document.getElementById('banterPostBtn');
+    doc.video = await uploadBanterVideo(banterVideoFile, pct=>{ pb.textContent = 'Uploading ' + pct + '%'; });
+  }
   const mm = extractMentions(text);
   const tagged = mm.names.filter(n => n !== name);
   if(tagged.length) doc.mentions = tagged;
@@ -1564,7 +1609,7 @@ async function postBanterComment(){
 
   if(!name){ errorEl.textContent='Pick your name first.'; errorEl.style.display='block'; return; }
   if(!ROSTER_NAMES.includes(name)){ errorEl.textContent='Pick your name from the suggestions list.'; errorEl.style.display='block'; return; }
-  if(!text && !banterImg){ errorEl.textContent='Type something or add a photo to post.'; errorEl.style.display='block'; return; }
+  if(!text && !banterImg && !banterVideoFile){ errorEl.textContent='Type something or add a photo or video to post.'; errorEl.style.display='block'; return; }
 
   const saved = getSavedIdentity();
   if(saved && saved.name === name && saved.pin){
@@ -1576,6 +1621,7 @@ async function postBanterComment(){
       if(result.ok){
         document.getElementById('banterText').value = '';
         setBanterImg(null);
+        setBanterVideo(null);
         updateBanterCharCount();
       } else {
         errorEl.textContent = result.message; errorEl.style.display='block';
@@ -1679,6 +1725,7 @@ function renderBanterComments(snapshot){
         ${deleteBtn}
       </div>
       ${c.text?`<div class="banter-comment-text">${highlightMentions(escapeHtml(c.text))}</div>`:''}
+      ${(c.video&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(c.video))?`<video class="banter-comment-vid" src="${escapeHtml(c.video)}" controls playsinline preload="metadata"></video>`:''}
       ${(c.image&&/^data:image\/jpeg;base64,/.test(c.image))?`<img class="banter-comment-img" src="${c.image}" alt="Photo from ${escapeHtml(c.name||'')}" loading="lazy">`:''}
       <div class="banter-reactions">
         <button type="button" class="banter-like-btn${hasLiked ? ' liked' : ''}" data-id="${doc.id}">👍${likeCount > 0 ? ' ' + likeCount : ''}</button>
