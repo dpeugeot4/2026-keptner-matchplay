@@ -1,0 +1,17 @@
+{
+  "name": "SandBandit.com \u2013 Keptner League",
+  "short_name": "SandBandit",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#14213d",
+  "theme_color": "#14213d",
+  "icons": [
+    {
+      "src": "sandbandit-logo.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
