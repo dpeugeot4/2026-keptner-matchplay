@@ -1588,7 +1588,7 @@ async function claimOrVerifyAndPost(name, pin, text){
     doc.video = await uploadBanterVideo(banterVideoFile, pct=>{ pb.textContent = 'Uploading ' + pct + '%'; });
   }
   const mm = extractMentions(text);
-  const tagged = mm.names.filter(n => n !== name);
+  const tagged = mm.names;
   if(tagged.length) doc.mentions = tagged;
   if(mm.league){ doc.leagueUpdate = true; doc.by = name; doc.name = 'League Admin'; }
   await banterDb.collection('banterComments').add(doc);
