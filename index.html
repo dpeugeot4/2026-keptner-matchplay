@@ -766,7 +766,7 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
       <div class="banter-composer">
         <div class="banter-row" id="banterNameRow" style="display:flex;">
           <div class="banter-name-combo">
-            <input type="text" id="banterName" class="banter-select" placeholder="Who are you? Start typing..." autocomplete="off">
+            <input type="text" id="banterName" class="banter-select" placeholder="Select your name from list to post" autocomplete="off">
             <div class="banter-name-suggestions" id="banterNameSuggestions"></div>
           </div>
         </div>
@@ -1587,10 +1587,10 @@ async function toggleCommentReaction(commentId, type){
 
 
 function openBanterPinModal(name, isClaim){
-  document.getElementById('banterPinModalTitle').textContent = 'Enter Your PIN';
+  document.getElementById('banterPinModalTitle').textContent = isClaim ? 'Create Your PIN' : 'Welcome Back';
   document.getElementById('banterPinModalBody').textContent = isClaim
-    ? `Pick a 4-digit PIN to claim "${name}."`
-    : `Enter the 4-digit PIN for "${name}" to keep posting as you.`;
+    ? `Pick a 4-digit PIN. It protects "${name}" so no one else can post as you. You'll only need it once on this device.`
+    : `Enter the 4-digit PIN you created for "${name}." You'll only need it once on this device.`;
   document.getElementById('banterPinModalInput').value = '';
   document.getElementById('banterPinModalError').style.display = 'none';
   document.getElementById('banterPinOverlay').classList.add('open');
