@@ -445,6 +445,7 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .banter-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
   .banter-select{flex:1;min-width:140px;font-family:'Inter',sans-serif;font-size:16px;padding:9px 10px;border-radius:6px;border:1px solid var(--card-border);background:var(--paper);color:var(--ink);width:100%;box-sizing:border-box;}
   .banter-name-combo{position:relative;flex:1;min-width:140px;}
+  .bn-caret{position:absolute;top:0;right:0;height:100%;width:38px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#14213D;cursor:pointer;padding:0}
   .banter-name-suggestions{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;max-height:220px;overflow-y:auto;background:var(--card);border:1px solid var(--card-border);border-radius:6px;box-shadow:var(--shadow);z-index:5;}
   .banter-name-suggestions.open{display:block;}
   .banter-name-suggestion{padding:9px 12px;font-family:'Inter',sans-serif;font-size:13px;color:var(--ink);cursor:pointer;}
@@ -456,7 +457,9 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .banter-admin-tools{margin-bottom:10px;text-align:right;}
   .banter-pin{width:90px;flex:none;font-family:'IBM Plex Mono',monospace;font-size:14px;padding:9px 10px;border-radius:6px;border:1px solid var(--card-border);letter-spacing:.2em;text-align:center;background:var(--paper);color:var(--ink);}
   .banter-pin-hint{font-size:11px;color:var(--gold);margin-bottom:8px;font-family:'IBM Plex Mono',monospace;}
-  .banter-textarea{width:100%;font-family:'Inter',sans-serif;font-size:16px;padding:10px 12px;border-radius:6px;border:1px solid var(--card-border);resize:none;box-sizing:border-box;background:var(--paper);color:var(--ink);}
+  .banter-textarea{width:100%;font-family:'Inter',sans-serif;font-size:16px;padding:12px 14px;min-height:84px;border-radius:10px;border:2px solid #C9A227;resize:none;box-sizing:border-box;background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(201,162,39,.22);}
+  .banter-textarea::placeholder{color:#6B6657;opacity:1}
+  .banter-textarea:focus{outline:none;border-color:#14213D;box-shadow:0 0 0 3px rgba(20,33,61,.18)}
   .banter-composer-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
   .banter-charcount{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);}
 
@@ -490,7 +493,10 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .lb-pin-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
   .lb-pin-time{font:11px 'IBM Plex Mono',monospace;color:#5B564A}
   .lb-pin-text{font:500 13.5px/1.5 Inter,sans-serif;color:#14213D;overflow-wrap:anywhere;word-break:break-word}
-  .lb-gotit{margin-top:8px;background:#14213D;color:#fff;border:0;border-radius:999px;padding:6px 14px;font:700 12px Inter,sans-serif;cursor:pointer}
+  .lb-pin{position:relative}
+  .lb-x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(20,33,61,.12);color:#14213D;font-size:12px;line-height:1;cursor:pointer}
+  .lb-x:hover{background:rgba(20,33,61,.25)}
+  .lb-pin-head{padding-right:28px}
   .lb-slim{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;background:#FFF8DC;border:1.5px solid #C9A227;border-radius:999px;padding:7px 14px;font:700 12px Inter,sans-serif;color:#14213D;cursor:pointer;text-align:left}
   .lb-slim .lb-caret{transition:transform .15s}
   .lb-slim[aria-expanded="true"] .lb-caret{transform:rotate(180deg)}
@@ -778,7 +784,6 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
       <div class="banter-header">
         <button type="button" id="banterCloseBtn" class="banter-close-btn" aria-label="Close">✕</button>
         <div class="banter-title">League Chatter</div>
-        <div class="banter-caution-banner">⚠️ Everyone in the league can see your comments — choose wisely.</div>
       </div>
       <div class="banter-admin-tools" id="banterAdminTools" style="display:none;">
         <button type="button" id="banterResetPinBtn" class="banter-switch-link">Reset a player's PIN</button>
@@ -786,7 +791,8 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
       <div class="banter-composer">
         <div class="banter-row" id="banterNameRow" style="display:flex;">
           <div class="banter-name-combo">
-            <input type="text" id="banterName" class="banter-select" placeholder="Select your name from list to post" autocomplete="off">
+            <input type="text" id="banterName" class="banter-select" placeholder="Type or select your name" autocomplete="off" style="padding-right:38px;">
+            <button type="button" class="bn-caret" id="banterNameCaret" aria-label="Show list of names" tabindex="-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
             <div class="banter-name-suggestions" id="banterNameSuggestions"></div>
           </div>
         </div>
@@ -1329,6 +1335,14 @@ function renderBanterNameSuggestions(query, boxId){
 function wireBanterTypeahead(inputId, boxId){
   const input = document.getElementById(inputId);
   const box = document.getElementById(boxId);
+  const caret = input.parentElement.querySelector('.bn-caret');
+  if(caret){
+    caret.addEventListener('mousedown', (e)=>{ e.preventDefault(); });
+    caret.addEventListener('click', ()=>{
+      if(box.classList.contains('open')){ box.classList.remove('open'); }
+      else { input.focus(); renderBanterNameSuggestions('', boxId); }
+    });
+  }
 
   input.addEventListener('focus', ()=> renderBanterNameSuggestions(input.value, boxId));
   input.addEventListener('input', ()=> renderBanterNameSuggestions(input.value, boxId));
@@ -1735,7 +1749,7 @@ function renderLeagueBar(snapshot){
   const wasOpen = !!window.leagueListOpen;
   let html = '';
   if(leagueSeenId() !== latest.id){
-    html += `<div class="lb-pin"><div class="lb-pin-head"><span class="banter-league-label">League Update</span><span class="lb-pin-time">${formatBanterTime(c.createdAt)}</span></div>${c.text?`<div class="lb-pin-text">${highlightMentions(escapeHtml(c.text))}</div>`:''}<button type="button" class="lb-gotit" id="lbGotIt">Got it</button></div>`;
+    html += `<div class="lb-pin"><div class="lb-pin-head"><span class="banter-league-label">League Update</span><span class="lb-pin-time">${formatBanterTime(c.createdAt)}</span></div>${c.text?`<div class="lb-pin-text">${highlightMentions(escapeHtml(c.text))}</div>`:''}<button type="button" class="lb-x" id="lbGotIt" aria-label="Dismiss">✕</button></div>`;
   }
   html += `<button type="button" class="lb-slim" id="lbSlim" aria-expanded="${wasOpen}"><span>📣 League Updates (${ups.length})</span><svg class="lb-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   html += `<div class="lb-list" id="lbList" ${wasOpen?'':'hidden'}>` + ups.slice(0,10).map(d => { const x = d.data(); return `<div class="lb-item"><span class="lb-item-time">${formatBanterTime(x.createdAt)}</span>${highlightMentions(escapeHtml(x.text||''))}</div>`; }).join('') + `</div>`;
