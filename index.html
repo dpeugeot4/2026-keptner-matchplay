@@ -560,11 +560,18 @@ button.stat span{min-height:15px;line-height:15px}
 .stats{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .banter-preview-box{display:flex;flex-direction:column;gap:7px;background:#fff;border:1px solid var(--card-border);text-align:left;cursor:pointer;border-radius:12px;padding:10px 14px;box-shadow:var(--shadow);width:100%;box-sizing:border-box;font:inherit;color:inherit}
+.hero-banter{display:none}
+@media (min-width:1100px){.hero-banter{display:flex;flex-direction:column;gap:6px;position:absolute;top:12px;right:16px;width:340px;text-align:left}}
+.hb-label{font:700 9.5px 'IBM Plex Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--gold-soft);opacity:.85}
+.hb-box{height:112px;overflow:hidden;position:relative;align-items:flex-start;box-shadow:0 4px 16px rgba(0,0,0,.28);border:none}
+.hb-box::after{content:'';position:absolute;left:0;right:0;bottom:0;height:26px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.97));pointer-events:none}
+.hb-box .banter-preview-row{width:100%;min-width:0}
+.hb-viewall{align-self:flex-end;background:none;border:none;padding:0;color:var(--gold-soft);text-decoration:underline;font:600 11.5px 'Inter',sans-serif;cursor:pointer}
 .banter-preview-loading{font:11px 'IBM Plex Mono',monospace;color:var(--ink-soft)}
 .banter-preview-row{display:flex;gap:6px;align-items:baseline;overflow:hidden;flex-shrink:0}
 .banter-preview-name{font:600 13px 'Fraunces',serif;color:var(--green-dark);flex:none}
 .banter-preview-name::after{content:"\2013";margin-left:6px;color:var(--ink-soft);font-weight:400}
-.banter-preview-text{font:13px 'Inter',sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banter-preview-text{min-width:0;font:13px 'Inter',sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .site-toggle.sitemenu{position:relative;padding:0;background:none;border:0;z-index:60}
 .sitemenu .sm-btn{appearance:none;display:inline-flex;align-items:center;gap:7px;background:#fff;color:#14213d;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px 6px 14px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .sitemenu .sm-btn:focus-visible{outline:2px solid #ffd400;outline-offset:1px}
@@ -833,6 +840,7 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
   <h1>2027 Keptner League</h1>
   <p class="tag">More Match Play, More Pressure, More Money</p>
   <div class="tickrow"><div class="shotgun-ticker" id="shotgunTicker"></div></div>
+  <div class="hero-banter" id="heroBanter"><div class="hb-label">Latest Banter</div><button type="button" class="banter-preview-box hb-box" id="banterPreviewBox" aria-label="Open League Chatter"><div class="banter-preview-loading">Loading…</div></button><button type="button" class="hb-viewall" id="banterViewAllBtn">View all →</button></div>
 </header>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1 1"/></feComponentTransfer></filter></svg>
@@ -1786,7 +1794,8 @@ function renderBanterPreview(snapshot){
   }
   box.innerHTML = snapshot.docs.map(doc => {
     const c = doc.data();
-    return `<div class="banter-preview-row"><span class="banter-preview-name">${escapeHtml(c.name||'')}</span><span class="banter-preview-text">${escapeHtml(c.text||'')}</span></div>`;
+    const pv = c.text || (c.video ? '🎥 Video' : (c.image ? '📷 Photo' : ''));
+    return `<div class="banter-preview-row"><span class="banter-preview-name">${escapeHtml(c.name||'')}</span><span class="banter-preview-text">${escapeHtml(pv)}</span></div>`;
   }).join('');
 }
 
@@ -1939,6 +1948,9 @@ document.getElementById('asOfDate').textContent = formatLastUpdated(EXPORT_DATE)
 setAdminUI();
 initBanterUI();
 startBanterUnreadListener();
+startBanterPreviewListener();
+document.getElementById('banterPreviewBox').addEventListener('click', openBanterFromPreview);
+document.getElementById('banterViewAllBtn').addEventListener('click', openBanterFromPreview);
 
 </script>
 <script>
