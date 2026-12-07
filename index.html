@@ -485,6 +485,19 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .banter-comment.is-league{background:linear-gradient(135deg,#FFF3C4,#FBE28A);border:2px solid #C9A227;border-radius:10px;padding:12px 12px;margin:8px 0;box-shadow:0 2px 8px rgba(201,162,39,.35)}
   .banter-comment.is-league .banter-comment-name{color:#14213D;font-weight:800}
   .banter-comment.is-league .banter-comment-text{color:#14213D;font-weight:500}
+  .league-bar{margin:0 0 6px}
+  .lb-pin{background:linear-gradient(135deg,#FFF3C4,#FBE28A);border:2px solid #C9A227;border-radius:10px;padding:12px;margin:8px 0;box-shadow:0 2px 8px rgba(201,162,39,.35)}
+  .lb-pin-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .lb-pin-time{font:11px 'IBM Plex Mono',monospace;color:#5B564A}
+  .lb-pin-text{font:500 13.5px/1.5 Inter,sans-serif;color:#14213D;overflow-wrap:anywhere;word-break:break-word}
+  .lb-gotit{margin-top:8px;background:#14213D;color:#fff;border:0;border-radius:999px;padding:6px 14px;font:700 12px Inter,sans-serif;cursor:pointer}
+  .lb-slim{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;background:#FFF8DC;border:1.5px solid #C9A227;border-radius:999px;padding:7px 14px;font:700 12px Inter,sans-serif;color:#14213D;cursor:pointer;text-align:left}
+  .lb-slim .lb-caret{transition:transform .15s}
+  .lb-slim[aria-expanded="true"] .lb-caret{transform:rotate(180deg)}
+  .lb-list{background:#FFFDF2;border:1.5px solid #E6D38A;border-radius:10px;margin-top:6px;padding:4px 12px}
+  .lb-item{padding:9px 0;border-bottom:1px solid #EFE3B4;font:13px/1.45 Inter,sans-serif;color:#14213D;overflow-wrap:anywhere;word-break:break-word}
+  .lb-item:last-child{border-bottom:0}
+  .lb-item-time{display:block;font:11px 'IBM Plex Mono',monospace;color:#5B564A;margin-bottom:2px}
   .banter-league-label{display:inline-block;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#14213D;border-radius:999px;padding:3px 9px;margin-left:6px}
   .chatter-btn.alert{animation:chPulse 1.6s ease-in-out infinite;background:#F2CE55;border-color:#fff}
   .quiet-ic{vertical-align:-3px;flex:none}
@@ -792,6 +805,7 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
         </div>
         <div id="banterError" class="banter-error" style="display:none;"></div>
       </div>
+      <div class="league-bar" id="leagueBar" style="display:none;"></div>
       <div class="banter-feed" id="banterFeed">
         <div class="banter-loading">Loading comments…</div>
       </div>
@@ -1705,8 +1719,40 @@ function formatBanterTime(ts){
 
 const QUIET_DARK = '';
 const QUIET_LIGHT = '';
+const LEAGUE_SEEN_KEY = 'banterLeagueSeenId';
+function leagueSeenId(){ try { return localStorage.getItem(LEAGUE_SEEN_KEY) || ''; } catch(e){ return ''; } }
+function markLeagueSeen(){
+  if(!window.leagueLatestId) return;
+  try { localStorage.setItem(LEAGUE_SEEN_KEY, window.leagueLatestId); } catch(e){}
+  if(window.lastBanterSnap) renderLeagueBar(window.lastBanterSnap);
+}
+function renderLeagueBar(snapshot){
+  const bar = document.getElementById('leagueBar'); if(!bar) return;
+  const ups = snapshot.docs.filter(d => d.data().leagueUpdate === true);
+  if(!ups.length){ bar.style.display='none'; bar.innerHTML=''; window.leagueLatestId=''; return; }
+  const latest = ups[0], c = latest.data();
+  window.leagueLatestId = latest.id;
+  const wasOpen = !!window.leagueListOpen;
+  let html = '';
+  if(leagueSeenId() !== latest.id){
+    html += `<div class="lb-pin"><div class="lb-pin-head"><span class="banter-league-label">League Update</span><span class="lb-pin-time">${formatBanterTime(c.createdAt)}</span></div>${c.text?`<div class="lb-pin-text">${highlightMentions(escapeHtml(c.text))}</div>`:''}<button type="button" class="lb-gotit" id="lbGotIt">Got it</button></div>`;
+  }
+  html += `<button type="button" class="lb-slim" id="lbSlim" aria-expanded="${wasOpen}"><span>📣 League Updates (${ups.length})</span><svg class="lb-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
+  html += `<div class="lb-list" id="lbList" ${wasOpen?'':'hidden'}>` + ups.slice(0,10).map(d => { const x = d.data(); return `<div class="lb-item"><span class="lb-item-time">${formatBanterTime(x.createdAt)}</span>${highlightMentions(escapeHtml(x.text||''))}</div>`; }).join('') + `</div>`;
+  bar.innerHTML = html; bar.style.display = 'block';
+}
+document.getElementById('leagueBar').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  if(e.target.closest('#lbGotIt')){ markLeagueSeen(); return; }
+  if(e.target.closest('#lbSlim')){
+    window.leagueListOpen = !window.leagueListOpen;
+    const l = document.getElementById('lbList'), b = document.getElementById('lbSlim');
+    if(l) l.hidden = !window.leagueListOpen; if(b) b.setAttribute('aria-expanded', String(!!window.leagueListOpen));
+  }
+});
 function renderBanterComments(snapshot){
   window.lastBanterSnap = snapshot;
+  renderLeagueBar(snapshot);
   const feed = document.getElementById('banterFeed');
   if(snapshot.empty){
     feed.innerHTML = '<div class="banter-loading">No League Chatter yet — be the first.</div>';
@@ -1918,9 +1964,11 @@ document.getElementById('banterPanel').addEventListener('click', (e)=>{
 document.getElementById('banterToggleBtn').addEventListener('click', ()=>{
   const panel = document.getElementById('banterPanel');
   const isOpen = panel.classList.toggle('open');
+  if(!isOpen) markLeagueSeen();
   if(isOpen){ startBanterListener(); markBanterSeen(); maybeRequestNotificationPermission(); window.scrollTo({top:0, behavior:'smooth'}); }
 });
 document.getElementById('banterCloseBtn').addEventListener('click', ()=>{
+  markLeagueSeen();
   document.getElementById('banterPanel').classList.remove('open');
 });
 document.getElementById('banterText').addEventListener('input', updateBanterCharCount);
