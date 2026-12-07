@@ -500,6 +500,11 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .banter-comment{padding:12px 4px;border-bottom:1px dashed var(--card-border);}
   .banter-comment:last-child{border-bottom:none;}
   .banter-comment-head{display:flex;align-items:baseline;gap:8px;margin-bottom:3px;flex-wrap:wrap;}
+  .banter-edit-btn{margin-left:auto;background:none;border:none;padding:2px 6px;color:var(--ink-soft);cursor:pointer;font:600 11px Inter,sans-serif;text-decoration:underline}
+  .banter-edit-btn+.banter-delete-btn{margin-left:0}
+  .banter-edit-btn:hover{color:#14213D}
+  .banter-edit-ta{width:100%;box-sizing:border-box;font:13.5px Inter,sans-serif;padding:8px;border:1.5px solid var(--gold);border-radius:8px;resize:vertical}
+  .banter-edit-actions{display:flex;gap:12px;align-items:center;margin-top:6px}
   .banter-delete-btn{margin-left:auto;background:none;border:none;padding:2px 4px;color:var(--ink-soft);cursor:pointer;line-height:1;display:inline-flex;align-items:center;}
   .banter-delete-btn:hover{color:#B5482A;}
   .banter-comment-name{font-family:'Fraunces',serif;font-weight:600;font-size:13.5px;color:var(--green-dark);}
@@ -1130,6 +1135,7 @@ function setAdminUI(){
   document.getElementById('adminControls').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('banterAdminTools').style.display = isAdmin ? 'block' : 'none';
   document.body.classList.toggle('is-admin', isAdmin);
+  try{ if(window.lastBanterSnap && typeof renderBanterComments==='function'){ window.banterEditingId=null; renderBanterComments(window.lastBanterSnap); } }catch(e){}
 }
 const statusDotEl = document.getElementById('statusDot');
 let dotHoldTimer = null;
@@ -1692,6 +1698,7 @@ function formatBanterTime(ts){
 const QUIET_DARK = '';
 const QUIET_LIGHT = '';
 function renderBanterComments(snapshot){
+  window.lastBanterSnap = snapshot;
   const feed = document.getElementById('banterFeed');
   if(snapshot.empty){
     feed.innerHTML = '<div class="banter-loading">No League Chatter yet — be the first.</div>';
@@ -1706,6 +1713,7 @@ function renderBanterComments(snapshot){
     const deleteBtn = canDelete
       ? `<button type="button" class="banter-delete-btn" data-id="${doc.id}" aria-label="Delete"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>`
       : '';
+    const editBtn = (isAdmin && c.leagueUpdate === true) ? `<button type="button" class="banter-edit-btn" data-id="${doc.id}">Edit</button>` : '';
     const likes = c.likes || {};
     const dislikes = c.dislikes || {};
     const likeCount = Object.keys(likes).length;
@@ -1722,9 +1730,9 @@ function renderBanterComments(snapshot){
       <div class="banter-comment-head">
         <span class="banter-comment-name">${escapeHtml(c.name||'Unknown')}</span>${tagLabel}
         <span class="banter-comment-time">${formatBanterTime(c.createdAt)}</span>
-        ${deleteBtn}
+        ${editBtn}${deleteBtn}
       </div>
-      ${c.text?`<div class="banter-comment-text">${highlightMentions(escapeHtml(c.text))}</div>`:''}
+      ${(isAdmin && window.banterEditingId === doc.id) ? `<div class="banter-edit-box"><textarea class="banter-edit-ta" id="banterEditTa" maxlength="280" rows="3">${escapeHtml(c.text||'')}</textarea><div class="banter-edit-actions"><button type="button" class="cb-btn gold banter-edit-save" data-id="${doc.id}">Save</button><button type="button" class="banter-switch-link banter-edit-cancel">Cancel</button></div></div>` : (c.text?`<div class="banter-comment-text">${highlightMentions(escapeHtml(c.text))}</div>`:'')}
       ${(c.video&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(c.video))?`<video class="banter-comment-vid" src="${escapeHtml(c.video)}" controls playsinline preload="metadata"></video>`:''}
       ${(c.image&&/^data:image\/jpeg;base64,/.test(c.image))?`<img class="banter-comment-img" src="${c.image}" alt="Photo from ${escapeHtml(c.name||'')}" loading="lazy">`:''}
       <div class="banter-reactions">
@@ -1746,7 +1754,20 @@ async function deleteBanterComment(docId){
   }
 }
 
-document.getElementById('banterFeed').addEventListener('click', (e)=>{
+document.getElementById('banterFeed').addEventListener('click', async (e)=>{
+  const editB = e.target.closest('.banter-edit-btn');
+  if(editB){ window.banterEditingId = editB.dataset.id; renderBanterComments(window.lastBanterSnap); const ta = document.getElementById('banterEditTa'); if(ta) ta.focus(); return; }
+  if(e.target.closest('.banter-edit-cancel')){ window.banterEditingId = null; renderBanterComments(window.lastBanterSnap); return; }
+  const saveB = e.target.closest('.banter-edit-save');
+  if(saveB){
+    const ta = document.getElementById('banterEditTa'); const v = ta ? ta.value.trim().slice(0,280) : '';
+    if(!v || !isAdmin) return;
+    saveB.disabled = true; saveB.textContent = 'Saving…';
+    try { await banterDb.collection('banterComments').doc(saveB.dataset.id).update({ text: v, edited: true }); window.banterEditingId = null; }
+    catch(err){ saveB.disabled = false; saveB.textContent = 'Save'; alert('Could not save that edit — try again.'); return; }
+    if(window.lastBanterSnap) renderBanterComments(window.lastBanterSnap);
+    return;
+  }
   const deleteBtn = e.target.closest('.banter-delete-btn');
   if(deleteBtn){ deleteBanterComment(deleteBtn.dataset.id); return; }
   const likeBtn = e.target.closest('.banter-like-btn');
