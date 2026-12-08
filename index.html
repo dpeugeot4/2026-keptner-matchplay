@@ -502,9 +502,31 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .lb-pin{position:relative}
   .lb-x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(20,33,61,.12);color:#14213D;font-size:12px;line-height:1;cursor:pointer}
   .lb-x:hover{background:rgba(20,33,61,.25)}
-  .lb-pin-head{padding-right:28px}
+  .lb-pin-head{padding-right:0}
+  .lb-read{display:block;margin:10px 0 0 auto;background:#14213D;color:#fff;border:0;border-radius:999px;padding:7px 14px;font:700 12px Inter,sans-serif;cursor:pointer}
+  .lb-read:hover{background:#1f3160}
+  .lb-saved{background:#fff;border:2px solid #C9A227;border-radius:10px;padding:10px 12px;margin:8px 0;font:600 13px Inter,sans-serif;color:#14213D;text-align:center;animation:lbFade .3s ease}
+  @keyframes lbFade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .lb-unread{display:inline-block;margin-left:6px;background:#C0392B;color:#fff;border-radius:999px;padding:2px 8px;font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.04em;vertical-align:1px}
+  .lb-state{margin-left:8px;font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.04em}
+  .lb-state.unread{color:#C0392B}
+  .lb-state.read{color:#2E7D32}
+  .lb-mini{margin-left:auto;flex:none;background:#14213D;color:#fff;border:0;border-radius:999px;padding:7px 14px;font:700 12px Inter,sans-serif;cursor:pointer}
+  .lb-mini:hover{background:#1f3160}
+  .lb-item-head{display:flex;align-items:center;gap:8px;min-height:32px;margin-bottom:2px}
+  .lb-item-head .lb-item-time{margin:0;display:inline}
+  .lb-item-head .lb-state{margin-left:0}
+  .rl-box{margin:8px 0;padding:10px;border:1px solid #D9D3C0;border-radius:8px;background:#fff;font:13px Inter,sans-serif;color:#14213D}
+  .rl-box select{width:100%;margin:6px 0;padding:6px;font:13px Inter,sans-serif}
+  .rl-sum{font-weight:700;margin:6px 0}
+  .rl-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rl-cols h4{margin:0 0 4px;font:800 11px 'IBM Plex Mono',monospace;letter-spacing:.05em}
+  .rl-cols .nr h4{color:#C0392B}.rl-cols .rd h4{color:#2E7D32}
+  .rl-cols div div{padding:2px 0}
   .lb-slim{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;background:#fff;border:2px solid #C9A227;border-radius:999px;padding:7px 14px;font:700 12px Inter,sans-serif;color:#14213D;cursor:pointer;text-align:left}
-  .lb-slim .lb-caret{transition:transform .15s}
+  .lb-slim .lb-caret{transition:transform .15s;flex:none;width:26px;height:26px;padding:7px;box-sizing:border-box;border-radius:50%;background:#14213D;color:#fff}
+  .lb-close{display:block;width:100%;margin:6px 0 4px;padding:9px;border:0;border-radius:8px;background:#EEE9D8;color:#14213D;font:700 13px Inter,sans-serif;cursor:pointer}
+  .lb-toast{white-space:nowrap;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:99999;background:#14213D;color:#fff;border-radius:999px;padding:10px 18px;font:700 13px Inter,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:lbFade .2s ease}
   .lb-slim[aria-expanded="true"] .lb-caret{transform:rotate(180deg)}
   .lb-list{background:#fff;border:2px solid #C9A227;border-radius:10px;margin-top:6px;padding:4px 12px}
   .lb-item{padding:9px 0;border-bottom:1px solid #EEE9D8;font:13px/1.45 Inter,sans-serif;color:#14213D;overflow-wrap:anywhere;word-break:break-word}
@@ -796,6 +818,8 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
       </div>
       <div class="banter-admin-tools" id="banterAdminTools" style="display:none;">
         <button type="button" id="banterResetPinBtn" class="banter-switch-link">Reset a player's PIN</button>
+        <button type="button" id="banterReadLogBtn" class="banter-switch-link" style="margin-left:12px;">Who has read updates</button>
+        <div class="rl-box" id="readLogBox" style="display:none;"></div>
       </div>
       <div class="banter-composer">
         <div class="banter-row" id="banterNameRow" style="display:flex;">
@@ -1252,6 +1276,33 @@ function closeResetPinModal(){
   document.getElementById('banterResetPinOverlay').classList.remove('open');
 }
 document.getElementById('banterResetPinBtn').addEventListener('click', openResetPinModal);
+// ---- Admin: who has read the League Updates ----
+async function renderReadLog(){
+  const box = document.getElementById('readLogBox');
+  const snap = window.lastBanterSnap;
+  const ups = snap ? snap.docs.filter(d => d.data().leagueUpdate === true).slice(0,10) : [];
+  if(!ups.length){ box.innerHTML = 'No League Updates yet.'; return; }
+  box.innerHTML = 'Loading\u2026';
+  let players = {};
+  try { const qs = await banterDb.collection('banterPlayers').get(); qs.forEach(d => { players[d.id] = d.data() || {}; }); } catch(e){ box.innerHTML = 'Could not load the read log.'; return; }
+  const sel = window.readLogSel && ups.some(d => d.id === window.readLogSel) ? window.readLogSel : ups[0].id;
+  window.readLogSel = sel;
+  const readers = [], notYet = [];
+  ROSTER_NAMES.forEach(n => {
+    const pr = players[slugifyName(n)];
+    const arr = pr && Array.isArray(pr.seen_read) ? pr.seen_read : [];
+    const ok = arr.indexOf(sel) >= 0 || (pr && pr.seen_pin === sel);
+    (ok ? readers : notYet).push(n);
+  });
+  const opts = ups.map(d => { const t = String(d.data().text||'').replace(/\s+/g,' ').slice(0,40); return `<option value="${d.id}" ${d.id===sel?'selected':''}>${escapeHtml(formatBanterTime(d.data().createdAt))} \u2014 ${escapeHtml(t)}</option>`; }).join('');
+  box.innerHTML = `<select id="readLogSel">${opts}</select><div class="rl-sum">${readers.length} of ${ROSTER_NAMES.length} marked as read</div><div class="rl-cols"><div class="nr"><h4>NOT YET (${notYet.length})</h4><div>${notYet.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div><div class="rd"><h4>READ (${readers.length})</h4><div>${readers.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div></div><div style="font-size:11px;color:#5B564A;margin-top:8px;">Counts people who tapped Mark as read.</div>`;
+  document.getElementById('readLogSel').addEventListener('change', e => { window.readLogSel = e.target.value; renderReadLog(); });
+}
+document.getElementById('banterReadLogBtn').addEventListener('click', ()=>{
+  const box = document.getElementById('readLogBox');
+  if(box.style.display === 'block'){ box.style.display = 'none'; return; }
+  box.style.display = 'block'; renderReadLog();
+});
 document.getElementById('banterResetPinCancelBtn').addEventListener('click', closeResetPinModal);
 document.getElementById('banterResetPinOverlay').addEventListener('click', (e)=>{
   if(e.target.id === 'banterResetPinOverlay') closeResetPinModal();
@@ -1288,7 +1339,7 @@ function getSavedIdentity(){
 }
 function saveIdentity(name, pin){
   try { localStorage.setItem(BANTER_IDENTITY_KEY, JSON.stringify({name, pin})); } catch(e){}
-  setTimeout(()=>{ try { registerPush(); } catch(e){} }, 500);
+  setTimeout(()=>{ try { registerPush(); } catch(e){} try { loadSeenRemote(); } catch(e){} }, 500);
 }
 
 // Reactions (like/dislike) are anonymous and device-based — no name/PIN needed,
@@ -1578,10 +1629,41 @@ let currentLeagueId = '';
 function showLeagueAlert(id){
   let dismissed = ''; try { dismissed = localStorage.getItem(EB_KEY) || ''; } catch(e){}
   currentLeagueId = id || '';
-  document.getElementById('banterToggleBtn').classList.toggle('alert', !!id && dismissed !== id);
+  const seen = (dismissed === id) || (window.remoteSeen && window.remoteSeen.btn === id);
+  document.getElementById('banterToggleBtn').classList.toggle('alert', !!id && !seen);
 }
+// "Seen" marks follow the player across devices: saved on the player's own record.
+window.remoteSeen = { btn:'', pin:'', read:[] };
+function saveSeenRemote(field, id){
+  try {
+    const me = (getSavedIdentity() || {}).name;
+    if(!me || !id || !banterDb) return;
+    const ref = banterDb.collection('banterPlayers').doc(slugifyName(me));
+    if(field === 'read'){
+      if(window.remoteSeen.read.indexOf(id) < 0) window.remoteSeen.read.push(id);
+      ref.set({ name: me, seen_read: firebase.firestore.FieldValue.arrayUnion(id), seen_at: firebase.firestore.FieldValue.serverTimestamp() }, { merge:true }).catch(()=>{});
+    } else {
+      window.remoteSeen[field] = id;
+      ref.set({ name: me, ['seen_' + field]: id }, { merge:true }).catch(()=>{});
+    }
+  } catch(e){}
+}
+async function loadSeenRemote(){
+  try {
+    const me = (getSavedIdentity() || {}).name;
+    if(!me || !banterDb) return;
+    const d = await banterDb.collection('banterPlayers').doc(slugifyName(me)).get();
+    if(!d.exists) return;
+    const x = d.data() || {};
+    window.remoteSeen = { btn: x.seen_btn || '', pin: x.seen_pin || '', read: Array.isArray(x.seen_read) ? x.seen_read.slice() : [] };
+    showLeagueAlert(currentLeagueId);
+    if(window.lastBanterSnap) renderLeagueBar(window.lastBanterSnap);
+  } catch(e){}
+}
+setTimeout(loadSeenRemote, 1500);
 document.getElementById('banterToggleBtn').addEventListener('click', ()=>{
   try { if(currentLeagueId) localStorage.setItem(EB_KEY, currentLeagueId); } catch(e){}
+  saveSeenRemote('btn', currentLeagueId);
   document.getElementById('banterToggleBtn').classList.remove('alert');
 });
 
@@ -1761,9 +1843,30 @@ const QUIET_DARK = '';
 const QUIET_LIGHT = '';
 const LEAGUE_SEEN_KEY = 'banterLeagueSeenId';
 function leagueSeenId(){ try { return localStorage.getItem(LEAGUE_SEEN_KEY) || ''; } catch(e){ return ''; } }
+const READ_IDS_KEY = 'banterLeagueReadIds';
+function localReadIds(){ try { return JSON.parse(localStorage.getItem(READ_IDS_KEY) || '[]'); } catch(e){ return []; } }
+function isLeagueRead(id){
+  if(localReadIds().indexOf(id) >= 0) return true;
+  const r = window.remoteSeen || {};
+  if((r.read || []).indexOf(id) >= 0) return true;
+  if(r.pin === id || leagueSeenId() === id) return true; // older single-mark saves count as read
+  return false;
+}
+function markLeagueRead(id){
+  if(!id) return;
+  try { const a = localReadIds(); if(a.indexOf(id) < 0){ a.push(id); localStorage.setItem(READ_IDS_KEY, JSON.stringify(a.slice(-100))); } } catch(e){}
+  saveSeenRemote('read', id);
+  if(id === window.leagueLatestId){
+    try { localStorage.setItem(EB_KEY, id); } catch(e){}
+    saveSeenRemote('btn', id);
+    showLeagueAlert(id);
+  }
+}
 function markLeagueSeen(){
   if(!window.leagueLatestId) return;
-  try { localStorage.setItem(LEAGUE_SEEN_KEY, window.leagueLatestId); } catch(e){}
+  markLeagueRead(window.leagueLatestId);
+  const t = document.createElement('div'); t.className = 'lb-toast'; t.textContent = '\u2713 Saved in League Updates';
+  document.body.appendChild(t); setTimeout(()=>{ try{ t.remove(); }catch(e){} }, 1000);
   if(window.lastBanterSnap) renderLeagueBar(window.lastBanterSnap);
 }
 function renderLeagueBar(snapshot){
@@ -1773,17 +1876,25 @@ function renderLeagueBar(snapshot){
   const latest = ups[0], c = latest.data();
   window.leagueLatestId = latest.id;
   const wasOpen = !!window.leagueListOpen;
+  const unread = ups.filter(d => !isLeagueRead(d.id)).length;
   let html = '';
-  if(leagueSeenId() !== latest.id){
-    html += `<div class="lb-pin"><div class="lb-pin-head"><span class="banter-league-label">League Update</span><span class="lb-pin-time">${formatBanterTime(c.createdAt)}</span></div>${c.text?`<div class="lb-pin-text">${highlightMentions(escapeHtml(c.text))}</div>`:''}<button type="button" class="lb-x" id="lbGotIt" aria-label="Dismiss">✕</button></div>`;
+  if(!isLeagueRead(latest.id)){
+    html += `<div class="lb-pin"><div class="lb-pin-head"><span class="banter-league-label">League Update</span><span class="lb-pin-time">${formatBanterTime(c.createdAt)}</span></div>${c.text?`<div class="lb-pin-text">${highlightMentions(escapeHtml(c.text))}</div>`:''}<button type="button" class="lb-read" id="lbGotIt">Mark as read</button></div>`;
   }
-  html += `<button type="button" class="lb-slim" id="lbSlim" aria-expanded="${wasOpen}"><span>📣 League Updates (${ups.length})</span><svg class="lb-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
-  html += `<div class="lb-list" id="lbList" ${wasOpen?'':'hidden'}>` + ups.slice(0,10).map(d => { const x = d.data(); return `<div class="lb-item"><span class="lb-item-time">${formatBanterTime(x.createdAt)}</span>${highlightMentions(escapeHtml(x.text||''))}</div>`; }).join('') + `</div>`;
+  html += `<button type="button" class="lb-slim" id="lbSlim" aria-expanded="${wasOpen}"><span>\ud83d\udce3 League Updates${unread?` <span class="lb-unread">${unread} UNREAD</span>`:''}</span><svg class="lb-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
+  html += `<div class="lb-list" id="lbList" ${wasOpen?'':'hidden'}>` + ups.slice(0,10).map(d => {
+    const x = d.data(), rd = isLeagueRead(d.id);
+    const tag = rd ? `<span class="lb-state read" aria-label="Read" title="Read">\u2713</span>` : `<span class="lb-state unread">UNREAD</span><button type="button" class="lb-mini" data-read="${d.id}">Mark as read</button>`;
+    return `<div class="lb-item"><div class="lb-item-head"><span class="lb-item-time">${formatBanterTime(x.createdAt)}</span>${tag}</div>${highlightMentions(escapeHtml(x.text||''))}</div>`;
+  }).join('') + `<button type="button" class="lb-close" id="lbClose">\u2715 Close</button></div>`;
   bar.innerHTML = html; bar.style.display = 'block';
 }
 document.getElementById('leagueBar').addEventListener('click', (e)=>{
   e.stopPropagation();
   if(e.target.closest('#lbGotIt')){ markLeagueSeen(); return; }
+  if(e.target.closest('#lbClose')){ window.leagueListOpen = false; const l = document.getElementById('lbList'), b = document.getElementById('lbSlim'); if(l) l.hidden = true; if(b) b.setAttribute('aria-expanded','false'); return; }
+  const mr = e.target.closest('[data-read]');
+  if(mr){ markLeagueRead(mr.getAttribute('data-read')); if(window.lastBanterSnap) renderLeagueBar(window.lastBanterSnap); return; }
   if(e.target.closest('#lbSlim')){
     window.leagueListOpen = !window.leagueListOpen;
     const l = document.getElementById('lbList'), b = document.getElementById('lbSlim');
