@@ -503,23 +503,39 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .lb-x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(20,33,61,.12);color:#14213D;font-size:12px;line-height:1;cursor:pointer}
   .lb-x:hover{background:rgba(20,33,61,.25)}
   .lb-pin-head{padding-right:0}
-  .lb-read{display:block;margin:10px 0 0 auto;background:#14213D;color:#fff;border:0;border-radius:999px;padding:7px 14px;font:700 12px Inter,sans-serif;cursor:pointer}
-  .lb-read:hover{background:#1f3160}
+  .lb-read{display:block;margin:10px 0 0 auto;background:#C0392B;color:#fff;border:0;border-radius:999px;padding:9px 16px;font:800 11px 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+  .lb-read:hover{background:#A93226}
   .lb-saved{background:#fff;border:2px solid #C9A227;border-radius:10px;padding:10px 12px;margin:8px 0;font:600 13px Inter,sans-serif;color:#14213D;text-align:center;animation:lbFade .3s ease}
   @keyframes lbFade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-  .lb-unread{display:inline-block;margin-left:6px;background:#C0392B;color:#fff;border-radius:999px;padding:2px 8px;font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.04em;vertical-align:1px}
+  .lb-unread{display:inline-block;margin-left:8px;color:#C0392B;font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.04em;vertical-align:1px}
   .lb-uptodate{display:inline-flex;align-items:center;gap:5px;margin-left:8px;background:linear-gradient(180deg,#3E9B45,#2E7D32);color:#fff;border-radius:999px;padding:3px 10px 3px 4px;font:700 11px Inter,sans-serif;letter-spacing:.01em;vertical-align:1px;box-shadow:0 1px 3px rgba(46,125,50,.35)}
   .lb-uptodate i{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#fff;color:#2E7D32;font:900 10px Inter,sans-serif;font-style:normal}
+  .lb-kind-row{margin-bottom:4px}
+  .lb-state,.lb-item-time{white-space:nowrap}
+  .lb-kind{white-space:nowrap;font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.03em;color:#14213D;background:#F2CE55;border-radius:999px;padding:2px 8px}
   .lb-state{margin-left:8px;font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.04em}
   .lb-state.unread{color:#C0392B}
   .lb-state.read{color:#2E7D32}
-  .lb-mini{margin-left:auto;flex:none;background:#14213D;color:#fff;border:0;border-radius:999px;padding:7px 14px;font:700 12px Inter,sans-serif;cursor:pointer}
-  .lb-mini:hover{background:#1f3160}
+  .lb-mini{margin-left:auto;flex:none;background:#C0392B;color:#fff;border:0;border-radius:999px;padding:9px 16px;font:800 11px 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+  .lb-mini:hover{background:#A93226}
   .lb-item-head{display:flex;align-items:center;gap:8px;min-height:32px;margin-bottom:2px}
   .lb-item-head .lb-item-time{margin:0;display:inline}
   .lb-item-head .lb-state{margin-left:0}
   .rl-box{margin:8px 0;padding:10px;border:1px solid #D9D3C0;border-radius:8px;background:#fff;font:13px Inter,sans-serif;color:#14213D}
   .rl-box select{width:100%;margin:6px 0;padding:6px;font:13px Inter,sans-serif}
+  .rl-x{display:block;width:100%;margin-top:10px;padding:9px;border:0;border-radius:8px;background:#EEE9D8;color:#14213D;font:700 13px Inter,sans-serif;cursor:pointer}
+  .alerts-prompt{margin:0 0 12px;padding:12px;border:2px solid #14213D;border-radius:10px;background:#fff;font:13.5px/1.45 Inter,sans-serif;color:#14213D}
+  .alerts-prompt b{display:block;font-size:14px;margin-bottom:2px}
+  .alerts-prompt ol{margin:6px 0 0;padding-left:20px}
+  .alerts-prompt ol b{display:inline;font-size:inherit;margin:0}
+  .alerts-prompt svg{vertical-align:-3px}
+  .alerts-prompt button{display:block;margin:10px 0 0 auto;background:#14213D;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:700 13px Inter,sans-serif;cursor:pointer}
+  .ios-install{position:relative;max-width:560px;margin:10px auto 0;padding:12px 40px 12px 14px;background:#fff;border:2px solid #C9A227;border-radius:12px;font:13.5px/1.5 Inter,sans-serif;color:#14213D;text-align:left}
+  .ios-install b.t{display:block;font-size:14.5px;margin-bottom:4px}
+  .ios-install ol{margin:0;padding-left:20px}
+  .ios-install li{margin:3px 0}
+  .ios-install svg{vertical-align:-3px}
+  .ios-x{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(20,33,61,.12);color:#14213D;font-size:12px;cursor:pointer}
   .rl-sum{font-weight:700;margin:6px 0}
   .rl-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .rl-cols h4{margin:0 0 4px;font:800 11px 'IBM Plex Mono',monospace;letter-spacing:.05em}
@@ -821,10 +837,9 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
       <div class="banter-admin-tools" id="banterAdminTools" style="display:none;">
         <button type="button" id="banterResetPinBtn" class="banter-switch-link">Reset a player's PIN</button>
         <button type="button" id="banterReadLogBtn" class="banter-switch-link" style="margin-left:12px;">Who has read updates</button>
-        <button type="button" id="banterPushDiagBtn" class="banter-switch-link" style="margin-left:12px;">Check phone alerts</button>
-        <div class="rl-box" id="pushDiagBox" style="display:none;white-space:pre-wrap;font:12px/1.6 'IBM Plex Mono',monospace;"></div>
         <div class="rl-box" id="readLogBox" style="display:none;"></div>
       </div>
+      <div class="alerts-prompt" id="alertsPrompt" style="display:none;"></div>
       <div class="banter-composer">
         <div class="banter-row" id="banterNameRow" style="display:flex;">
           <div class="banter-name-combo">
@@ -874,6 +889,24 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
     </div>
   </div>
 </div>
+<div class="banter-pin-overlay" id="signinOverlay">
+  <div class="banter-pin-modal">
+    <div class="banter-pin-modal-title">Make sure it's you</div>
+    <div class="banter-name-combo" style="margin-bottom:12px;">
+      <input type="text" id="signinName" class="banter-select" placeholder="Type or select name" autocomplete="off" autocapitalize="words" spellcheck="false" style="padding-right:38px;">
+      <button type="button" class="bn-caret" aria-label="Show list of names" tabindex="-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="banter-name-suggestions" id="signinNameSuggestions"></div>
+    </div>
+    <div class="banter-pin-modal-body" id="signinLine" style="font-weight:700;margin-bottom:2px;">Create a 4 digit Pin - One Time Only</div>
+    <div class="banter-pin-modal-body" id="signinSub">Takes 2 seconds. Keeps your name safe when posting and your alerts yours.</div>
+    <input type="text" id="signinPin" class="banter-pin-modal-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0000">
+    <div class="banter-pin-modal-error" id="signinError" style="display:none;"></div>
+    <div class="banter-pin-modal-actions">
+      <button class="banter-pin-cancel-btn" id="signinCancel">Cancel</button>
+      <button class="cb-btn gold" id="signinContinue">Continue</button>
+    </div>
+  </div>
+</div>
 
 <div class="banter-pin-overlay" id="banterResetPinOverlay">
   <div class="banter-pin-modal">
@@ -892,6 +925,7 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
 </div>
 
 
+<div class="ios-install" id="iosInstall" style="display:none;"></div>
 <header class="hero">
   
   <h1>2027 Keptner League</h1>
@@ -1299,37 +1333,10 @@ async function renderReadLog(){
     (ok ? readers : notYet).push(n);
   });
   const opts = ups.map(d => { const t = String(d.data().text||'').replace(/\s+/g,' ').slice(0,40); return `<option value="${d.id}" ${d.id===sel?'selected':''}>${escapeHtml(formatBanterTime(d.data().createdAt))} \u2014 ${escapeHtml(t)}</option>`; }).join('');
-  box.innerHTML = `<select id="readLogSel">${opts}</select><div class="rl-sum">${readers.length} of ${ROSTER_NAMES.length} marked as read</div><div class="rl-cols"><div class="nr"><h4>NOT YET (${notYet.length})</h4><div>${notYet.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div><div class="rd"><h4>READ (${readers.length})</h4><div>${readers.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div></div><div style="font-size:11px;color:#5B564A;margin-top:8px;">Counts people who tapped Mark as read.</div>`;
+  box.innerHTML = `<select id="readLogSel">${opts}</select><div class="rl-sum">${readers.length} of ${ROSTER_NAMES.length} marked as read</div><div class="rl-cols"><div class="nr"><h4>NOT YET (${notYet.length})</h4><div>${notYet.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div><div class="rd"><h4>READ (${readers.length})</h4><div>${readers.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div></div><div style="font-size:11px;color:#5B564A;margin-top:8px;">Counts people who tapped Mark as read.</div><button type="button" class="rl-x" id="readLogClose">\u2715 Close</button>`;
+  document.getElementById('readLogClose').addEventListener('click', ()=>{ box.style.display = 'none'; });
   document.getElementById('readLogSel').addEventListener('change', e => { window.readLogSel = e.target.value; renderReadLog(); });
 }
-async function runPushDiag(){
-  const box = document.getElementById('pushDiagBox'); box.style.display = 'block';
-  const out = []; const say = t => { out.push(t); box.textContent = out.join('\n'); };
-  say('Checking this device\u2026');
-  try {
-    say('Standalone app: ' + ((window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) ? 'yes' : 'NO (open from the home-screen icon)'));
-    say('Notifications supported: ' + (typeof Notification !== 'undefined' ? 'yes' : 'NO'));
-    if(typeof Notification === 'undefined') return;
-    say('Permission: ' + Notification.permission);
-    say('Service worker supported: ' + ('serviceWorker' in navigator ? 'yes' : 'NO'));
-    say('Firebase messaging loaded: ' + ((typeof firebase !== 'undefined' && firebase.messaging) ? 'yes' : 'NO'));
-    if(firebase.messaging && firebase.messaging.isSupported) say('Messaging supported here: ' + ((await firebase.messaging.isSupported()) ? 'yes' : 'NO'));
-    const id = getSavedIdentity(); say('Signed in as: ' + (id && id.name ? id.name : 'NOBODY (post once to sign in)'));
-    if(Notification.permission !== 'granted'){
-      say('Asking for permission\u2026'); const r = await Notification.requestPermission(); say('Permission now: ' + r);
-      if(r !== 'granted') return;
-    }
-    if(!id || !id.name) return;
-    const reg = await navigator.serviceWorker.register('/firebase-messaging-sw.js'); await navigator.serviceWorker.ready; say('Alert helper file: loaded');
-    const token = await firebase.messaging().getToken({ vapidKey: PUSH_VAPID_KEY, serviceWorkerRegistration: reg });
-    say('Token: ' + (token ? 'got one' : 'NONE'));
-    if(!token) return;
-    await banterDb.collection('banterPushTokens').doc(token).set({ name: id.name, token: token, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-    try { localStorage.setItem('banterPushReg', token + '|' + id.name); } catch(e){}
-    say('SAVED. This device is registered for ' + id.name + '.');
-  } catch(e){ say('ERROR: ' + (e && (e.code || e.message) ? (e.code || '') + ' ' + (e.message || '') : String(e))); }
-}
-document.getElementById('banterPushDiagBtn').addEventListener('click', runPushDiag);
 document.getElementById('banterReadLogBtn').addEventListener('click', ()=>{
   const box = document.getElementById('readLogBox');
   if(box.style.display === 'block'){ box.style.display = 'none'; return; }
@@ -1371,7 +1378,7 @@ function getSavedIdentity(){
 }
 function saveIdentity(name, pin){
   try { localStorage.setItem(BANTER_IDENTITY_KEY, JSON.stringify({name, pin})); } catch(e){}
-  setTimeout(()=>{ try { registerPush(); } catch(e){} try { loadSeenRemote(); } catch(e){} }, 500);
+  setTimeout(()=>{ try { registerPush(); } catch(e){} try { loadSeenRemote(); } catch(e){} try { updateAlertsPrompt(); } catch(e){} }, 800);
 }
 
 // Reactions (like/dislike) are anonymous and device-based — no name/PIN needed,
@@ -1426,7 +1433,7 @@ function renderBanterNameSuggestions(query, boxId){
   box.classList.add('open');
 }
 
-function wireBanterTypeahead(inputId, boxId){
+function wireBanterTypeahead(inputId, boxId, onPick){
   const input = document.getElementById(inputId);
   const box = document.getElementById(boxId);
   const caret = input.parentElement.querySelector('.bn-caret');
@@ -1448,6 +1455,7 @@ function wireBanterTypeahead(inputId, boxId){
     if(!item) return;
     input.value = item.dataset.name;
     box.classList.remove('open');
+    if(onPick) onPick(item.dataset.name);
   });
   input.addEventListener('blur', ()=>{
     setTimeout(()=> box.classList.remove('open'), 120);
@@ -1457,6 +1465,7 @@ function wireBanterTypeahead(inputId, boxId){
 function initBanterUI(){
   wireBanterTypeahead('banterName', 'banterNameSuggestions');
   wireBanterTypeahead('banterResetPinNameInput', 'banterResetPinNameSuggestions');
+  wireBanterTypeahead('signinName', 'signinNameSuggestions', n => onSigninName({ target:{ value:n } }));
 
   applyBanterIdentityUI();
   document.getElementById('banterSwitchBtn').addEventListener('click', ()=>{
@@ -1554,15 +1563,24 @@ document.getElementById('banterFeed').addEventListener('click', (e)=>{
 });
 
 // ---- @mentions ----
-function extractMentions(text){
+const COMMISSIONER = 'Jeff Keptner';
+const LABEL_LEAGUE = 'League Update', LABEL_COMMISH = 'From the Commissioner';
+function canCommish(name){
+  if(isAdmin) return true;
+  const saved = (getSavedIdentity() || {}).name, typed = (document.getElementById('banterName') || {}).value;
+  return [name, saved, typed].some(n => n && String(n).trim() === COMMISSIONER);
+}
+function stripUpdateTags(text){ return text.replace(/(^|\s)@(league|commish)\b/gi, ' ').replace(/\s+/g, ' ').trim(); }
+function extractMentions(text, name){
   const low = text.toLowerCase();
   const names = ROSTER_NAMES.filter(n => low.includes('@' + n.toLowerCase()));
-  const league = isAdmin && /(^|\s)@league\b/i.test(text);
-  return { names, league };
+  const commish = canCommish(name) && /(^|\s)@commish\b/i.test(text);
+  const league = !commish && isAdmin && /(^|\s)@league\b/i.test(text);
+  return { names, league, commish };
 }
 function highlightMentions(html, me){
   const names = ROSTER_NAMES.slice().sort((a,b)=>b.length-a.length).map(n=>escapeHtml(n).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-  names.push('league');
+  names.push('league'); names.push('commish');
   const re = new RegExp('@(' + names.join('|') + ')(?![A-Za-z])', 'gi');
   return html.replace(re, m => '<span class="banter-mention' + ((me && m.slice(1).toLowerCase() === String(me).toLowerCase()) ? ' me' : '') + '">' + m + '</span>');
 }
@@ -1577,15 +1595,18 @@ function mentionQuery(){
 function renderMentionBox(){
   const box = document.getElementById('banterMentionBox');
   const mq = mentionQuery();
-  if(!mq || (!mq.q && !isAdmin)){ box.classList.remove('open'); return; }
+  if(!mq || (!mq.q && !isAdmin && !canCommish())){ box.classList.remove('open'); return; }
   let list = [];
   if(mq.q){
     list = ROSTER_NAMES.filter(n => n.toLowerCase().split(' ').some(w => w.startsWith(mq.q)) || n.toLowerCase().startsWith(mq.q)).slice(0, 8);
   }
+  if(canCommish() && (!mq.q || 'commish'.startsWith(mq.q))) list.unshift('commish');
   if(isAdmin && (!mq.q || 'league'.startsWith(mq.q))) list.unshift('league');
   if(!list.length){ box.classList.remove('open'); return; }
   box.innerHTML = list.map(n => n === 'league'
     ? '<div class="banter-name-suggestion" data-name="league"><b>@league</b> · League Update to everyone (emails all)</div>'
+    : n === 'commish'
+    ? '<div class="banter-name-suggestion" data-name="commish"><b>@Commish</b> · Note from the Commissioner to everyone (emails all)</div>'
     : '<div class="banter-name-suggestion" data-name="' + escapeHtml(n) + '">' + escapeHtml(n) + '</div>').join('');
   box.classList.add('open');
 }
@@ -1658,7 +1679,9 @@ refreshEmailBtn();
 // ---- League Update alert on the League Chatter button ----
 const EB_KEY = 'banterEveryoneDismissed';
 let currentLeagueId = '';
-function showLeagueAlert(id){
+function showLeagueAlert(id, kind){
+  if(kind !== undefined) window.leagueKind = kind;
+  const tg = document.querySelector('#banterToggleBtn .ch-tag'); if(tg) tg.textContent = window.leagueKind === 'commish' ? LABEL_COMMISH : LABEL_LEAGUE;
   let dismissed = ''; try { dismissed = localStorage.getItem(EB_KEY) || ''; } catch(e){}
   currentLeagueId = id || '';
   const seen = (dismissed === id) || (window.remoteSeen && window.remoteSeen.btn === id);
@@ -1727,10 +1750,12 @@ async function claimOrVerifyAndPost(name, pin, text){
     const pb = document.getElementById('banterPostBtn');
     doc.video = await uploadBanterVideo(banterVideoFile, pct=>{ pb.textContent = 'Uploading ' + pct + '%'; });
   }
-  const mm = extractMentions(text);
+  const mm = extractMentions(text, name);
   const tagged = mm.names;
   if(tagged.length) doc.mentions = tagged;
+  if(mm.league || mm.commish){ doc.text = stripUpdateTags(text).slice(0,280); }
   if(mm.league){ doc.leagueUpdate = true; doc.by = name; doc.name = 'League Admin'; }
+  if(mm.commish){ doc.leagueUpdate = true; doc.kind = 'commish'; doc.by = name; doc.name = 'Commissioner'; }
   await banterDb.collection('banterComments').add(doc);
   return { ok:true };
 }
@@ -1911,22 +1936,22 @@ function renderLeagueBar(snapshot){
   const unread = ups.filter(d => !isLeagueRead(d.id)).length;
   let html = '';
   if(!isLeagueRead(latest.id)){
-    html += `<div class="lb-pin"><div class="lb-pin-head"><span class="banter-league-label">League Update</span><span class="lb-pin-time">${formatBanterTime(c.createdAt)}</span></div>${c.text?`<div class="lb-pin-text">${highlightMentions(escapeHtml(c.text))}</div>`:''}<button type="button" class="lb-read" id="lbGotIt">Mark as read</button></div>`;
+    html += `<div class="lb-pin"><div class="lb-pin-head"><span class="banter-league-label">${c.kind === 'commish' ? LABEL_COMMISH : LABEL_LEAGUE}</span><span class="lb-pin-time">${formatBanterTime(c.createdAt)}</span></div>${c.text?`<div class="lb-pin-text">${highlightMentions(escapeHtml(c.text))}</div>`:''}<button type="button" class="lb-read" id="lbGotIt">Mark as read</button></div>`;
   }
   html += `<button type="button" class="lb-slim" id="lbSlim" aria-expanded="${wasOpen}"><span>\ud83d\udce3 League Updates${unread?` <span class="lb-unread">${unread} UNREAD</span>`:` <span class="lb-uptodate"><i>\u2713</i>You're up to date!</span>`}</span><svg class="lb-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   html += `<div class="lb-list" id="lbList" ${wasOpen?'':'hidden'}>` + ups.slice(0,10).map(d => {
     const x = d.data(), rd = isLeagueRead(d.id);
     const tag = rd ? `<span class="lb-state read" aria-label="Read" title="Read">\u2713</span>` : `<span class="lb-state unread">UNREAD</span><button type="button" class="lb-mini" data-read="${d.id}">Mark as read</button>`;
-    return `<div class="lb-item"><div class="lb-item-head"><span class="lb-item-time">${formatBanterTime(x.createdAt)}</span>${tag}</div>${highlightMentions(escapeHtml(x.text||''))}</div>`;
+    return `<div class="lb-item"><div class="lb-kind-row"><span class="banter-league-label">${x.kind === 'commish' ? LABEL_COMMISH : LABEL_LEAGUE}</span></div><div class="lb-item-head"><span class="lb-item-time">${formatBanterTime(x.createdAt)}</span>${tag}</div>${highlightMentions(escapeHtml(x.text||''))}</div>`;
   }).join('') + `<button type="button" class="lb-close" id="lbClose">\u2715 Close</button></div>`;
   bar.innerHTML = html; bar.style.display = 'block';
 }
 document.getElementById('leagueBar').addEventListener('click', (e)=>{
   e.stopPropagation();
-  if(e.target.closest('#lbGotIt')){ markLeagueSeen(); return; }
+  if(e.target.closest('#lbGotIt')){ requireSignin(markLeagueSeen); return; }
   if(e.target.closest('#lbClose')){ window.leagueListOpen = false; const l = document.getElementById('lbList'), b = document.getElementById('lbSlim'); if(l) l.hidden = true; if(b) b.setAttribute('aria-expanded','false'); return; }
   const mr = e.target.closest('[data-read]');
-  if(mr){ markLeagueRead(mr.getAttribute('data-read')); if(window.lastBanterSnap) renderLeagueBar(window.lastBanterSnap); return; }
+  if(mr){ const rid = mr.getAttribute('data-read'); requireSignin(()=>{ markLeagueRead(rid); if(window.lastBanterSnap) renderLeagueBar(window.lastBanterSnap); }); return; }
   if(e.target.closest('#lbSlim')){
     window.leagueListOpen = !window.leagueListOpen;
     const l = document.getElementById('lbList'), b = document.getElementById('lbSlim');
@@ -1946,11 +1971,12 @@ function renderBanterComments(snapshot){
   feed.innerHTML = snapshot.docs.map(doc => {
     const c = doc.data();
     const isOwn = saved && saved.name === c.name;
-    const canDelete = isOwn || isAdmin;
+    const isCommishPost = c.kind === 'commish';
+    const canDelete = isOwn || isAdmin || (isCommishPost && canCommish());
     const deleteBtn = canDelete
       ? `<button type="button" class="banter-delete-btn" data-id="${doc.id}" aria-label="Delete"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>`
       : '';
-    const editBtn = (isAdmin && c.leagueUpdate === true) ? `<button type="button" class="banter-edit-btn" data-id="${doc.id}">Edit</button>` : '';
+    const editBtn = ((isAdmin && c.leagueUpdate === true) || (isCommishPost && canCommish())) ? `<button type="button" class="banter-edit-btn" data-id="${doc.id}">Edit</button>` : '';
     const likes = c.likes || {};
     const dislikes = c.dislikes || {};
     const likeCount = Object.keys(likes).length;
@@ -1962,14 +1988,14 @@ function renderBanterComments(snapshot){
     const hasDisliked = dislikes[deviceId];
     const taggedMe = !!(saved && ((c.mentions||[]).includes(saved.name)));
     const isLeague = c.leagueUpdate === true;
-    const tagLabel = isLeague ? '<span class="banter-league-label">'+QUIET_LIGHT+'League Update</span>' : '';
+    const tagLabel = isLeague ? '<span class="banter-league-label">'+QUIET_LIGHT+(isCommishPost ? LABEL_COMMISH : LABEL_LEAGUE)+'</span>' : '';
     return `<div class="banter-comment${isLeague?' is-league':(taggedMe?' is-tagged':'')}">
       <div class="banter-comment-head">
-        <span class="banter-comment-name">${escapeHtml(c.name||'Unknown')}</span>${tagLabel}
+        ${isLeague ? '' : `<span class="banter-comment-name">${escapeHtml(c.name||'Unknown')}</span>`}${tagLabel}
         <span class="banter-comment-time">${formatBanterTime(c.createdAt)}</span>
         ${editBtn}${deleteBtn}
       </div>
-      ${(isAdmin && window.banterEditingId === doc.id) ? `<div class="banter-edit-box"><textarea class="banter-edit-ta" id="banterEditTa" maxlength="280" rows="3">${escapeHtml(c.text||'')}</textarea><div class="banter-edit-actions"><button type="button" class="cb-btn gold banter-edit-save" data-id="${doc.id}">Save</button><button type="button" class="banter-switch-link banter-edit-cancel">Cancel</button></div></div>` : (c.text?`<div class="banter-comment-text">${highlightMentions(escapeHtml(c.text), saved && saved.name)}</div>`:'')}
+      ${(((isAdmin) || (isCommishPost && canCommish())) && window.banterEditingId === doc.id) ? `<div class="banter-edit-box"><textarea class="banter-edit-ta" id="banterEditTa" maxlength="280" rows="3">${escapeHtml(c.text||'')}</textarea><div class="banter-edit-actions"><button type="button" class="cb-btn gold banter-edit-save" data-id="${doc.id}">Save</button><button type="button" class="banter-switch-link banter-edit-cancel">Cancel</button></div></div>` : (c.text?`<div class="banter-comment-text">${highlightMentions(escapeHtml(c.text), saved && saved.name)}</div>`:'')}
       ${(c.video&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(c.video))?`<video class="banter-comment-vid" src="${escapeHtml(c.video)}" controls playsinline preload="metadata"></video>`:''}
       ${(c.image&&/^data:image\/jpeg;base64,/.test(c.image))?`<img class="banter-comment-img" src="${c.image}" alt="Photo from ${escapeHtml(c.name||'')}" loading="lazy">`:''}
       <div class="banter-reactions">
@@ -1998,7 +2024,7 @@ document.getElementById('banterFeed').addEventListener('click', async (e)=>{
   const saveB = e.target.closest('.banter-edit-save');
   if(saveB){
     const ta = document.getElementById('banterEditTa'); const v = ta ? ta.value.trim().slice(0,280) : '';
-    if(!v || !isAdmin) return;
+    if(!v || !canCommish()) return;
     saveB.disabled = true; saveB.textContent = 'Saving…';
     try { await banterDb.collection('banterComments').doc(saveB.dataset.id).update({ text: v, edited: true }); window.banterEditingId = null; }
     catch(err){ saveB.disabled = false; saveB.textContent = 'Save'; alert('Could not save that edit — try again.'); return; }
@@ -2096,20 +2122,101 @@ async function registerPush(){
   } catch(e){ console.error('[Push] setup failed:', e); }
 }
 const BANTER_NOTIF_ASKED_KEY = 'banterNotifPermissionAsked';
-function maybeRequestNotificationPermission(){
-  // iOS ties the App Badge API to notification permission — requesting it
-  // (even though we never actually send a push notification through it)
-  // is what unlocks the home-screen icon badge on iOS. Ask once per device,
-  // triggered by the person actually opening League Chatter (not on page
-  // load), so it's tied to a deliberate action rather than a surprise popup.
-  if(typeof Notification === 'undefined') return;
-  if(Notification.permission !== 'default') return; // already asked (granted or denied)
-  try {
-    if(localStorage.getItem(BANTER_NOTIF_ASKED_KEY)) return;
-    localStorage.setItem(BANTER_NOTIF_ASKED_KEY, '1');
-  } catch(e){}
-  Notification.requestPermission().then(()=>registerPush()).catch(()=>{});
+function isIosDevice(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function isStandaloneApp(){ return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+// ---- One-time sign-in for readers (name + 4-digit PIN), same PIN as posting ----
+let signinCtx = null;
+function hasIdentity(){ const i = getSavedIdentity(); return !!(i && i.name && i.pin); }
+function requireSignin(after, opts){
+  if(hasIdentity()){ after(); return; }
+  signinCtx = { after: after, wantAlerts: !!(opts && opts.wantAlerts) };
+  const sel = document.getElementById('signinName');
+  sel.value = ''; document.getElementById('signinPin').value = '';
+  document.getElementById('signinError').style.display = 'none';
+  setSigninCopy(true);
+  document.getElementById('signinOverlay').classList.add('open');
 }
+function setSigninCopy(isClaim){
+  document.getElementById('signinLine').textContent = isClaim ? 'Create a 4 digit Pin - One Time Only' : 'Enter your 4 digit Pin - One Time Only';
+  document.getElementById('signinSub').textContent = 'Takes 2 seconds. Keeps your name safe when posting and your alerts yours.';
+}
+function closeSignin(){ document.getElementById('signinOverlay').classList.remove('open'); }
+document.getElementById('signinCancel').addEventListener('click', closeSignin);
+document.getElementById('signinOverlay').addEventListener('click', e => { if(e.target.id === 'signinOverlay') closeSignin(); });
+async function onSigninName(e){
+  const name = e.target.value.trim(); if(!name || !banterDb || !ROSTER_NAMES.includes(name)) return;
+  try {
+    const d = await Promise.race([ banterDb.collection('banterPlayers').doc(slugifyName(name)).get(), new Promise((_, rej) => setTimeout(rej, 4000)) ]);
+    setSigninCopy(!d.exists);
+  } catch(err){ setSigninCopy(true); }
+}
+document.getElementById('signinName').addEventListener('input', onSigninName);
+document.getElementById('signinName').addEventListener('change', onSigninName);
+document.getElementById('signinContinue').addEventListener('click', async () => {
+  const name = document.getElementById('signinName').value.trim();
+  const pin = document.getElementById('signinPin').value.trim();
+  const err = document.getElementById('signinError'); err.style.display = 'none';
+  if(!name){ err.textContent = 'Type or select your name first.'; err.style.display = 'block'; return; }
+  if(!ROSTER_NAMES.includes(name)){ err.textContent = 'Pick your name from the list.'; err.style.display = 'block'; return; }
+  if(!/^\d{4}$/.test(pin)){ err.textContent = 'PIN must be exactly 4 digits.'; err.style.display = 'block'; return; }
+  const ctx = signinCtx || {};
+  // ask for alert permission straight from this tap (phones require a tap)
+  let permP = null;
+  try { if(ctx.wantAlerts && typeof Notification !== 'undefined' && Notification.permission === 'default') permP = Notification.requestPermission(); } catch(e){}
+  const btn = document.getElementById('signinContinue'); btn.disabled = true; btn.textContent = 'Checking\u2026';
+  try {
+    const res = await verifyOrClaimIdentity(name, pin);
+    if(!res.ok){ err.textContent = res.message; err.style.display = 'block'; }
+    else {
+      closeSignin(); try { applyBanterIdentityUI(); } catch(e){}
+      if(permP){ try { await permP; } catch(e){} try { await registerPush(); } catch(e){} }
+      if(ctx.after){ try { ctx.after(); } catch(e){} }
+      try { updateAlertsPrompt(); } catch(e){}
+    }
+  } catch(e){ err.textContent = 'Something went wrong \u2014 try again.'; err.style.display = 'block'; }
+  btn.disabled = false; btn.textContent = 'Continue';
+});
+const SHARE_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+function iosSteps(){ return '<ol><li>Tap the Share button ' + SHARE_ICON + ' at the bottom of Safari</li><li>Scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b></li><li>Open <b>SandBandit</b> from your Home Screen</li></ol>'; }
+const IOS_BANNER_KEY = 'sbIosInstallDismissed';
+function updateIosInstall(){
+  const el = document.getElementById('iosInstall'); if(!el) return;
+  let gone = false; try { gone = !!localStorage.getItem(IOS_BANNER_KEY); } catch(e){}
+  if(!isIosDevice() || isStandaloneApp() || gone){ el.style.display = 'none'; return; }
+  el.innerHTML = '<button type="button" class="ios-x" id="iosInstallX" aria-label="Dismiss">\u2715</button><b class="t">\ud83d\udd14 Get alerts on your iPhone</b>' + iosSteps();
+  el.style.display = 'block';
+  document.getElementById('iosInstallX').addEventListener('click', ()=>{ try { localStorage.setItem(IOS_BANNER_KEY, '1'); } catch(e){} el.style.display = 'none'; });
+}
+setTimeout(updateIosInstall, 600);
+function updateAlertsPrompt(){
+  const el = document.getElementById('alertsPrompt'); if(!el) return;
+  const id = getSavedIdentity(); const signed = !!(id && id.name);
+  if(isIosDevice() && !isStandaloneApp()){
+    el.innerHTML = '<b>\ud83d\udd14 Get Alerts \u2014 RECOMMENDED</b>To get alerts on iPhone, first add SandBandit to your Home Screen:' + iosSteps();
+    el.style.display = 'block'; return;
+  }
+  if(typeof Notification === 'undefined'){ el.style.display = 'none'; return; }
+  const perm = Notification.permission;
+  if(perm === 'denied'){
+    el.innerHTML = '<b>\ud83d\udd14 Alerts are blocked</b>To get League Update and tag alerts, turn them on in your phone Settings \u2192 Notifications \u2192 SandBandit.';
+    el.style.display = 'block'; return;
+  }
+  if(signed && perm === 'granted'){
+    let reg = ''; try { reg = localStorage.getItem('banterPushReg') || ''; } catch(e){}
+    if(!reg.endsWith('|' + id.name)){ try { registerPush(); } catch(e){} }
+    el.style.display = 'none'; return;
+  }
+  el.innerHTML = '<b>\ud83d\udd14 Get Alerts \u2014 RECOMMENDED</b>Know right away with LEAGUE UPDATES and when you\u2019re tagged in LEAGUE CHATTER.<button type="button" id="alertsOnBtn">Turn on alerts</button>';
+  el.style.display = 'block';
+  document.getElementById('alertsOnBtn').addEventListener('click', async ()=>{
+    if(!signed){ requireSignin(()=>{ updateAlertsPrompt(); toastMsg('\u2713 Alerts are on'); }, { wantAlerts: perm === 'default' }); return; }
+    try { await Notification.requestPermission(); await registerPush(); } catch(e){}
+    updateAlertsPrompt();
+    if(Notification.permission === 'granted') toastMsg('\u2713 Alerts are on');
+  });
+}
+function toastMsg(m){ const t = document.createElement('div'); t.className = 'lb-toast'; t.textContent = m; document.body.appendChild(t); setTimeout(()=>{ try{ t.remove(); }catch(e){} }, 1500); }
+function maybeRequestNotificationPermission(){ updateAlertsPrompt(); }
 
 function startBanterUnreadListener(){
   if(!banterDb) return;
@@ -2127,8 +2234,8 @@ function startBanterUnreadListener(){
           if(me && (c.mentions||[]).includes(me)) tagged++;
         }
       });
-      snapshot.forEach(doc => { const c = doc.data(), t = c.createdAt && c.createdAt.toDate ? c.createdAt.toDate() : null; if(!leagueDoc && c.leagueUpdate === true && t && (Date.now() - t.getTime()) < 14*864e5) leagueDoc = { id: doc.id, text: c.text }; });
-      showLeagueAlert(leagueDoc && leagueDoc.id);
+      snapshot.forEach(doc => { const c = doc.data(), t = c.createdAt && c.createdAt.toDate ? c.createdAt.toDate() : null; if(!leagueDoc && c.leagueUpdate === true && t && (Date.now() - t.getTime()) < 14*864e5) leagueDoc = { id: doc.id, text: c.text, kind: c.kind || '' }; });
+      showLeagueAlert(leagueDoc && leagueDoc.id, leagueDoc ? leagueDoc.kind : '');
       // While the chatter is open you are reading it live, so nothing counts as new.
       const panelEl = document.getElementById('banterPanel');
       if(panelEl && panelEl.classList.contains('open')){ markBanterSeen(); return; }
