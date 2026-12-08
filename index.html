@@ -1564,18 +1564,25 @@ document.getElementById('banterFeed').addEventListener('click', (e)=>{
 
 // ---- @mentions ----
 const COMMISSIONER = 'Jeff Keptner';
+const TRUSTED_SENDERS = ['Jeff Keptner','Dustin Peugeot','Matt Gaspar'];
 const LABEL_LEAGUE = 'League Update', LABEL_COMMISH = 'From the Commissioner';
+const LEAGUE_ONLY = ['Matt Gaspar'];
+function canCommishNote(name){
+  if(isAdmin) return true;
+  const saved = (getSavedIdentity() || {}).name, typed = (document.getElementById('banterName') || {}).value;
+  return [name, saved, typed].some(n => n && ['Jeff Keptner','Dustin Peugeot'].includes(String(n).trim()));
+}
 function canCommish(name){
   if(isAdmin) return true;
   const saved = (getSavedIdentity() || {}).name, typed = (document.getElementById('banterName') || {}).value;
-  return [name, saved, typed].some(n => n && String(n).trim() === COMMISSIONER);
+  return [name, saved, typed].some(n => n && (TRUSTED_SENDERS.includes(String(n).trim()) || LEAGUE_ONLY.includes(String(n).trim())));
 }
 function stripUpdateTags(text){ return text.replace(/(^|\s)@(league|commish)\b/gi, ' ').replace(/\s+/g, ' ').trim(); }
 function extractMentions(text, name){
   const low = text.toLowerCase();
   const names = ROSTER_NAMES.filter(n => low.includes('@' + n.toLowerCase()));
-  const commish = canCommish(name) && /(^|\s)@commish\b/i.test(text);
-  const league = !commish && isAdmin && /(^|\s)@league\b/i.test(text);
+  const commish = canCommishNote(name) && /(^|\s)@commish\b/i.test(text);
+  const league = !commish && canCommish(name) && /(^|\s)@league\b/i.test(text);
   return { names, league, commish };
 }
 function highlightMentions(html, me){
@@ -1595,13 +1602,13 @@ function mentionQuery(){
 function renderMentionBox(){
   const box = document.getElementById('banterMentionBox');
   const mq = mentionQuery();
-  if(!mq || (!mq.q && !isAdmin && !canCommish())){ box.classList.remove('open'); return; }
+  if(!mq || (!mq.q && !canCommish())){ box.classList.remove('open'); return; }
   let list = [];
   if(mq.q){
     list = ROSTER_NAMES.filter(n => n.toLowerCase().split(' ').some(w => w.startsWith(mq.q)) || n.toLowerCase().startsWith(mq.q)).slice(0, 8);
   }
-  if(canCommish() && (!mq.q || 'commish'.startsWith(mq.q))) list.unshift('commish');
-  if(isAdmin && (!mq.q || 'league'.startsWith(mq.q))) list.unshift('league');
+  if(canCommishNote() && (!mq.q || 'commish'.startsWith(mq.q))) list.unshift('commish');
+  if(canCommish() && (!mq.q || 'league'.startsWith(mq.q))) list.unshift('league');
   if(!list.length){ box.classList.remove('open'); return; }
   box.innerHTML = list.map(n => n === 'league'
     ? '<div class="banter-name-suggestion" data-name="league"><b>@league</b> · League Update to everyone (emails all)</div>'
@@ -1972,11 +1979,11 @@ function renderBanterComments(snapshot){
     const c = doc.data();
     const isOwn = saved && saved.name === c.name;
     const isCommishPost = c.kind === 'commish';
-    const canDelete = isOwn || isAdmin || (isCommishPost && canCommish());
+    const canDelete = isOwn || isAdmin;
     const deleteBtn = canDelete
       ? `<button type="button" class="banter-delete-btn" data-id="${doc.id}" aria-label="Delete"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>`
       : '';
-    const editBtn = ((isAdmin && c.leagueUpdate === true) || (isCommishPost && canCommish())) ? `<button type="button" class="banter-edit-btn" data-id="${doc.id}">Edit</button>` : '';
+    const editBtn = (isAdmin && c.leagueUpdate === true) ? `<button type="button" class="banter-edit-btn" data-id="${doc.id}">Edit</button>` : '';
     const likes = c.likes || {};
     const dislikes = c.dislikes || {};
     const likeCount = Object.keys(likes).length;
@@ -1995,7 +2002,7 @@ function renderBanterComments(snapshot){
         <span class="banter-comment-time">${formatBanterTime(c.createdAt)}</span>
         ${editBtn}${deleteBtn}
       </div>
-      ${(((isAdmin) || (isCommishPost && canCommish())) && window.banterEditingId === doc.id) ? `<div class="banter-edit-box"><textarea class="banter-edit-ta" id="banterEditTa" maxlength="280" rows="3">${escapeHtml(c.text||'')}</textarea><div class="banter-edit-actions"><button type="button" class="cb-btn gold banter-edit-save" data-id="${doc.id}">Save</button><button type="button" class="banter-switch-link banter-edit-cancel">Cancel</button></div></div>` : (c.text?`<div class="banter-comment-text">${highlightMentions(escapeHtml(c.text), saved && saved.name)}</div>`:'')}
+      ${((isAdmin) && window.banterEditingId === doc.id) ? `<div class="banter-edit-box"><textarea class="banter-edit-ta" id="banterEditTa" maxlength="280" rows="3">${escapeHtml(c.text||'')}</textarea><div class="banter-edit-actions"><button type="button" class="cb-btn gold banter-edit-save" data-id="${doc.id}">Save</button><button type="button" class="banter-switch-link banter-edit-cancel">Cancel</button></div></div>` : (c.text?`<div class="banter-comment-text">${highlightMentions(escapeHtml(c.text), saved && saved.name)}</div>`:'')}
       ${(c.video&&/^https:\/\/firebasestorage\.googleapis\.com\//.test(c.video))?`<video class="banter-comment-vid" src="${escapeHtml(c.video)}" controls playsinline preload="metadata"></video>`:''}
       ${(c.image&&/^data:image\/jpeg;base64,/.test(c.image))?`<img class="banter-comment-img" src="${c.image}" alt="Photo from ${escapeHtml(c.name||'')}" loading="lazy">`:''}
       <div class="banter-reactions">
@@ -2024,7 +2031,7 @@ document.getElementById('banterFeed').addEventListener('click', async (e)=>{
   const saveB = e.target.closest('.banter-edit-save');
   if(saveB){
     const ta = document.getElementById('banterEditTa'); const v = ta ? ta.value.trim().slice(0,280) : '';
-    if(!v || !canCommish()) return;
+    if(!v || !isAdmin) return;
     saveB.disabled = true; saveB.textContent = 'Saving…';
     try { await banterDb.collection('banterComments').doc(saveB.dataset.id).update({ text: v, edited: true }); window.banterEditingId = null; }
     catch(err){ saveB.disabled = false; saveB.textContent = 'Save'; alert('Could not save that edit — try again.'); return; }
