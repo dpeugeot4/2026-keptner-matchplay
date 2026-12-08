@@ -821,6 +821,8 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
       <div class="banter-admin-tools" id="banterAdminTools" style="display:none;">
         <button type="button" id="banterResetPinBtn" class="banter-switch-link">Reset a player's PIN</button>
         <button type="button" id="banterReadLogBtn" class="banter-switch-link" style="margin-left:12px;">Who has read updates</button>
+        <button type="button" id="banterPushDiagBtn" class="banter-switch-link" style="margin-left:12px;">Check phone alerts</button>
+        <div class="rl-box" id="pushDiagBox" style="display:none;white-space:pre-wrap;font:12px/1.6 'IBM Plex Mono',monospace;"></div>
         <div class="rl-box" id="readLogBox" style="display:none;"></div>
       </div>
       <div class="banter-composer">
@@ -1300,6 +1302,34 @@ async function renderReadLog(){
   box.innerHTML = `<select id="readLogSel">${opts}</select><div class="rl-sum">${readers.length} of ${ROSTER_NAMES.length} marked as read</div><div class="rl-cols"><div class="nr"><h4>NOT YET (${notYet.length})</h4><div>${notYet.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div><div class="rd"><h4>READ (${readers.length})</h4><div>${readers.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div></div><div style="font-size:11px;color:#5B564A;margin-top:8px;">Counts people who tapped Mark as read.</div>`;
   document.getElementById('readLogSel').addEventListener('change', e => { window.readLogSel = e.target.value; renderReadLog(); });
 }
+async function runPushDiag(){
+  const box = document.getElementById('pushDiagBox'); box.style.display = 'block';
+  const out = []; const say = t => { out.push(t); box.textContent = out.join('\n'); };
+  say('Checking this device\u2026');
+  try {
+    say('Standalone app: ' + ((window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) ? 'yes' : 'NO (open from the home-screen icon)'));
+    say('Notifications supported: ' + (typeof Notification !== 'undefined' ? 'yes' : 'NO'));
+    if(typeof Notification === 'undefined') return;
+    say('Permission: ' + Notification.permission);
+    say('Service worker supported: ' + ('serviceWorker' in navigator ? 'yes' : 'NO'));
+    say('Firebase messaging loaded: ' + ((typeof firebase !== 'undefined' && firebase.messaging) ? 'yes' : 'NO'));
+    if(firebase.messaging && firebase.messaging.isSupported) say('Messaging supported here: ' + ((await firebase.messaging.isSupported()) ? 'yes' : 'NO'));
+    const id = getSavedIdentity(); say('Signed in as: ' + (id && id.name ? id.name : 'NOBODY (post once to sign in)'));
+    if(Notification.permission !== 'granted'){
+      say('Asking for permission\u2026'); const r = await Notification.requestPermission(); say('Permission now: ' + r);
+      if(r !== 'granted') return;
+    }
+    if(!id || !id.name) return;
+    const reg = await navigator.serviceWorker.register('/firebase-messaging-sw.js'); await navigator.serviceWorker.ready; say('Alert helper file: loaded');
+    const token = await firebase.messaging().getToken({ vapidKey: PUSH_VAPID_KEY, serviceWorkerRegistration: reg });
+    say('Token: ' + (token ? 'got one' : 'NONE'));
+    if(!token) return;
+    await banterDb.collection('banterPushTokens').doc(token).set({ name: id.name, token: token, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    try { localStorage.setItem('banterPushReg', token + '|' + id.name); } catch(e){}
+    say('SAVED. This device is registered for ' + id.name + '.');
+  } catch(e){ say('ERROR: ' + (e && (e.code || e.message) ? (e.code || '') + ' ' + (e.message || '') : String(e))); }
+}
+document.getElementById('banterPushDiagBtn').addEventListener('click', runPushDiag);
 document.getElementById('banterReadLogBtn').addEventListener('click', ()=>{
   const box = document.getElementById('readLogBox');
   if(box.style.display === 'block'){ box.style.display = 'none'; return; }
