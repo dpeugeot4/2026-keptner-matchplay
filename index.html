@@ -508,6 +508,8 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .lb-saved{background:#fff;border:2px solid #C9A227;border-radius:10px;padding:10px 12px;margin:8px 0;font:600 13px Inter,sans-serif;color:#14213D;text-align:center;animation:lbFade .3s ease}
   @keyframes lbFade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
   .lb-unread{display:inline-block;margin-left:6px;background:#C0392B;color:#fff;border-radius:999px;padding:2px 8px;font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.04em;vertical-align:1px}
+  .lb-uptodate{display:inline-flex;align-items:center;gap:5px;margin-left:8px;background:linear-gradient(180deg,#3E9B45,#2E7D32);color:#fff;border-radius:999px;padding:3px 10px 3px 4px;font:700 11px Inter,sans-serif;letter-spacing:.01em;vertical-align:1px;box-shadow:0 1px 3px rgba(46,125,50,.35)}
+  .lb-uptodate i{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#fff;color:#2E7D32;font:900 10px Inter,sans-serif;font-style:normal}
   .lb-state{margin-left:8px;font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.04em}
   .lb-state.unread{color:#C0392B}
   .lb-state.read{color:#2E7D32}
@@ -1881,7 +1883,7 @@ function renderLeagueBar(snapshot){
   if(!isLeagueRead(latest.id)){
     html += `<div class="lb-pin"><div class="lb-pin-head"><span class="banter-league-label">League Update</span><span class="lb-pin-time">${formatBanterTime(c.createdAt)}</span></div>${c.text?`<div class="lb-pin-text">${highlightMentions(escapeHtml(c.text))}</div>`:''}<button type="button" class="lb-read" id="lbGotIt">Mark as read</button></div>`;
   }
-  html += `<button type="button" class="lb-slim" id="lbSlim" aria-expanded="${wasOpen}"><span>\ud83d\udce3 League Updates${unread?` <span class="lb-unread">${unread} UNREAD</span>`:''}</span><svg class="lb-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
+  html += `<button type="button" class="lb-slim" id="lbSlim" aria-expanded="${wasOpen}"><span>\ud83d\udce3 League Updates${unread?` <span class="lb-unread">${unread} UNREAD</span>`:` <span class="lb-uptodate"><i>\u2713</i>You're up to date!</span>`}</span><svg class="lb-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   html += `<div class="lb-list" id="lbList" ${wasOpen?'':'hidden'}>` + ups.slice(0,10).map(d => {
     const x = d.data(), rd = isLeagueRead(d.id);
     const tag = rd ? `<span class="lb-state read" aria-label="Read" title="Read">\u2713</span>` : `<span class="lb-state unread">UNREAD</span><button type="button" class="lb-mini" data-read="${d.id}">Mark as read</button>`;
