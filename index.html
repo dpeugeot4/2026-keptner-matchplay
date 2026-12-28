@@ -553,7 +553,7 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .banter-league-label{display:inline-block;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#14213D;border-radius:999px;padding:3px 9px;margin-left:6px}
   .chatter-btn.alert{animation:chPulse 1.6s ease-in-out infinite;background:#F2CE55;border-color:#fff}
   .quiet-ic{vertical-align:-3px;flex:none}
-  .chatter-btn .ch-tag{position:absolute;top:calc(100% + 8px);left:0;right:0;box-sizing:border-box;display:none;align-items:center;justify-content:center;background:transparent;color:#fff;border:2px solid #fff;border-radius:2px;font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;padding:5px 6px;white-space:nowrap;pointer-events:auto;cursor:pointer;animation:chNeon 1.4s ease-in-out infinite}
+  .chatter-btn .ch-tag{position:absolute;top:calc(100% + 8px);left:auto;right:0;min-width:100%;width:max-content;box-sizing:border-box;display:none;align-items:center;justify-content:center;background:#39FF14;color:#0b1a3a;border:2px solid #fff;border-radius:6px;font:800 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;padding:5px 6px;white-space:nowrap;pointer-events:auto;cursor:pointer;animation:chNeon 1.4s ease-in-out infinite}
   @keyframes chNeon{0%,100%{box-shadow:0 0 3px 0 rgba(57,255,20,.7),0 0 8px 1px rgba(57,255,20,.45),inset 0 0 4px rgba(57,255,20,.35)}50%{box-shadow:0 0 6px 2px rgba(57,255,20,1),0 0 18px 6px rgba(57,255,20,.75),inset 0 0 8px rgba(57,255,20,.6)}}
   @media (prefers-reduced-motion:reduce){.chatter-btn .ch-tag{animation:none;box-shadow:0 0 8px 2px rgba(57,255,20,.9)}}
   .chatter-btn .ch-tag::before{display:none}
@@ -589,6 +589,24 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
 
   .banter-pin-overlay{position:fixed;inset:0;background:rgba(20,36,27,0.72);z-index:210;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto;}
   .banter-pin-overlay.open{display:flex;}
+  /* ---- League email popup ---- */
+  .em-modal{max-width:420px;}
+  .em-label{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--green-dark);text-transform:uppercase;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:baseline;}
+  .em-count{font-weight:600;color:var(--ink-soft);}
+  .em-count.max{color:#B5482A;}
+  .em-input{width:100%;box-sizing:border-box;font-family:'Inter',sans-serif;font-size:14px;padding:10px 12px;border-radius:8px;border:1px solid var(--card-border);background:var(--card);color:var(--ink);}
+  .em-input:focus{outline:2px solid var(--gold);outline-offset:1px;}
+  .em-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+  .em-chip{background:var(--card);border:1.5px solid var(--card-border);color:var(--ink);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer;}
+  .em-chip.on{background:var(--green-dark);border-color:var(--green-dark);color:#fff;}
+  .em-note{font-family:'Inter',sans-serif;font-size:12px;color:var(--ink-soft);margin-top:6px;line-height:1.4;}
+  .em-actions{display:flex;gap:8px;margin-top:18px;justify-content:flex-end;flex-wrap:wrap;}
+  .em-actions .cb-btn{padding:9px 16px;font-size:12px;}
+  .em-ghost{background:none;border:1.5px solid var(--green-dark);color:var(--green-dark);font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;letter-spacing:.04em;padding:9px 16px;border-radius:6px;cursor:pointer;}
+  .em-prev-subj{font-family:'Inter',sans-serif;font-size:13px;color:var(--ink);margin:2px 0 10px;padding:8px 10px;background:var(--card);border:1px solid var(--card-border);border-radius:8px;}
+  .em-prev-subj b{color:var(--ink-soft);font-weight:600;}
+  .em-prev-frame{background:#EFE9DA;border-radius:10px;padding:12px;}
+
   .banter-pin-modal{background:var(--paper);border-radius:14px;max-width:360px;width:100%;padding:26px 24px;box-shadow:0 20px 50px rgba(0,0,0,0.35);}
   .banter-pin-modal-title{font-family:'Fraunces',serif;font-weight:600;font-size:19px;color:var(--green-dark);margin-bottom:8px;}
   .banter-pin-modal-body{font-family:'Inter',sans-serif;font-size:13.5px;color:var(--ink);line-height:1.5;margin-bottom:12px;}
@@ -813,7 +831,7 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
   <span class="upd" id="asOfLabel"><span>Updated</span> <span id="asOfDate">12/2</span></span>
   </div>
   <div class="tb-spacer"></div>
-  <button type="button" class="chatter-btn" id="banterToggleBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="flex:none;"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-4.5 4.5A0.5 0.5 0 0 1 3 21V6a1 1 0 0 1 1-1z" fill="#14213d"></path></svg>League Chatter<span class="banter-unread-badge" id="banterUnreadBadge" style="display:none;">0</span><span class="banter-tag-badge" id="banterTagBadge" style="display:none;">0</span><span class="ch-tag">League Update</span></button>
+  <button type="button" class="chatter-btn" id="banterToggleBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="flex:none;"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-4.5 4.5A0.5 0.5 0 0 1 3 21V6a1 1 0 0 1 1-1z" fill="#14213d"></path></svg>League Chatter<span class="banter-unread-badge" id="banterUnreadBadge" style="display:none;">0</span><span class="banter-tag-badge" id="banterTagBadge" style="display:none;">0</span><span class="ch-tag">NEW UPDATE</span></button>
   <span class="tb-ctrl" id="viewerControls">
     <input class="pin-input" id="pinInput" type="password" inputmode="numeric" placeholder="admin PIN">
     <button type="button" class="tb-btn gold" id="unlockBtn">Unlock editing</button>
@@ -886,6 +904,35 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
     <div class="banter-pin-modal-actions">
       <button class="banter-pin-cancel-btn" id="banterPinCancelBtn">Cancel</button>
       <button class="cb-btn gold" id="banterPinContinueBtn">Continue</button>
+    </div>
+  </div>
+</div>
+<div class="banter-pin-overlay" id="emailOverlay">
+  <div class="banter-pin-modal em-modal">
+    <div id="emEdit">
+      <div class="banter-pin-modal-title">Email to the League</div>
+      <div class="em-label"><span>Subject</span></div>
+      <div class="em-chips" id="emChips"></div>
+      <input type="text" id="emSubject" class="em-input" maxlength="80" autocomplete="off">
+      <div class="em-label"><span>Teaser (60 characters max)</span><span class="em-count" id="emCount">0/60</span></div>
+      <input type="text" id="emTeaser" class="em-input" maxlength="60" autocomplete="off">
+      <div class="em-note">Email always ends with "View full update on SandBandit.com"</div>
+      <div class="banter-pin-modal-error" id="emError" style="display:none;"></div>
+      <div class="em-actions">
+        <button type="button" class="banter-pin-cancel-btn" id="emCancel">Cancel</button>
+        <button type="button" class="em-ghost" id="emPreview">Preview</button>
+        <button type="button" class="cb-btn gold" id="emSend">Send</button>
+      </div>
+    </div>
+    <div id="emPrevPane" style="display:none;">
+      <div class="banter-pin-modal-title">Preview</div>
+      <div class="em-prev-subj"><b>Subject:</b> <span id="emPrevSubj"></span></div>
+      <div class="em-prev-frame" id="emPrevFrame"></div>
+      <div class="em-note">Each member sees their own first name in the greeting.</div>
+      <div class="em-actions">
+        <button type="button" class="banter-pin-cancel-btn" id="emBack">Back</button>
+        <button type="button" class="cb-btn gold" id="emSend2">Send</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1227,7 +1274,7 @@ openP('divisions');
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 const ADMIN_PIN = "9512";
-const EXPORT_DATE = "2026-12-02T17:00:00.000Z";
+const EXPORT_DATE = "2026-12-18T17:00:00.000Z";
 let isAdmin = false, pinRevealed = false;
 /* ============ ADMIN (same hidden unlock as the match play page) ============ */
 function setAdminUI(){
@@ -1332,8 +1379,11 @@ async function renderReadLog(){
     const ok = arr.indexOf(sel) >= 0 || (pr && pr.seen_pin === sel);
     (ok ? readers : notYet).push(n);
   });
-  const opts = ups.map(d => { const t = String(d.data().text||'').replace(/\s+/g,' ').slice(0,40); return `<option value="${d.id}" ${d.id===sel?'selected':''}>${escapeHtml(formatBanterTime(d.data().createdAt))} \u2014 ${escapeHtml(t)}</option>`; }).join('');
-  box.innerHTML = `<select id="readLogSel">${opts}</select><div class="rl-sum">${readers.length} of ${ROSTER_NAMES.length} marked as read</div><div class="rl-cols"><div class="nr"><h4>NOT YET (${notYet.length})</h4><div>${notYet.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div><div class="rd"><h4>READ (${readers.length})</h4><div>${readers.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div></div><div style="font-size:11px;color:#5B564A;margin-top:8px;">Counts people who tapped Mark as read.</div><button type="button" class="rl-x" id="readLogClose">\u2715 Close</button>`;
+  const upSubject = d => { const x = d.data(); return String(x.emailSubject || (x.kind === 'commish' ? 'Note from the Commissioner' : 'League Update')).replace(/\s+/g,' ').slice(0,50); };
+   const opts = ups.map(d => `<option value="${d.id}" ${d.id===sel?'selected':''}>${escapeHtml(formatBanterTime(d.data().createdAt))} \u2014 ${escapeHtml(upSubject(d))}</option>`).join('');
+   const selDoc = ups.find(d => d.id === sel);
+   const selTeaser = selDoc && selDoc.data().emailTeaser ? `<div class="rl-sum" style="font-weight:500">Email teaser: ${escapeHtml(selDoc.data().emailTeaser)}</div>` : '';
+  box.innerHTML = `<select id="readLogSel">${opts}</select>${selTeaser}<div class="rl-sum">${readers.length} of ${ROSTER_NAMES.length} marked as read</div><div class="rl-cols"><div class="nr"><h4>NOT YET (${notYet.length})</h4><div>${notYet.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div><div class="rd"><h4>READ (${readers.length})</h4><div>${readers.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div></div><div style="font-size:11px;color:#5B564A;margin-top:8px;">Counts people who tapped Mark as read.</div><button type="button" class="rl-x" id="readLogClose">\u2715 Close</button>`;
   document.getElementById('readLogClose').addEventListener('click', ()=>{ box.style.display = 'none'; });
   document.getElementById('readLogSel').addEventListener('change', e => { window.readLogSel = e.target.value; renderReadLog(); });
 }
@@ -1564,26 +1614,21 @@ document.getElementById('banterFeed').addEventListener('click', (e)=>{
 
 // ---- @mentions ----
 const COMMISSIONER = 'Jeff Keptner';
-const TRUSTED_SENDERS = ['Jeff Keptner','Dustin Peugeot','Matt Gaspar'];
-const LABEL_LEAGUE = 'League Update', LABEL_COMMISH = 'From the Commissioner';
-const LEAGUE_ONLY = ['Matt Gaspar'];
-function canCommishNote(name){
-  if(isAdmin) return true;
-  const saved = (getSavedIdentity() || {}).name, typed = (document.getElementById('banterName') || {}).value;
-  return [name, saved, typed].some(n => n && ['Jeff Keptner','Dustin Peugeot'].includes(String(n).trim()));
-}
+const LEAGUE_SENDERS = ['Jeff Keptner','Dustin Peugeot','Matt Gaspar'];
+const LABEL_LEAGUE = 'From League Administration', LABEL_COMMISH = 'From the Commissioner', LABEL_CFO = 'From the Treasurer';
+function leagueLabel(kind){ return kind === 'commish' ? LABEL_COMMISH : (kind === 'cfo' ? LABEL_CFO : LABEL_LEAGUE); }
+function senderKind(name){ return name === 'Jeff Keptner' ? 'commish' : (name === 'Matt Gaspar' ? 'cfo' : ''); }
 function canCommish(name){
   if(isAdmin) return true;
   const saved = (getSavedIdentity() || {}).name, typed = (document.getElementById('banterName') || {}).value;
-  return [name, saved, typed].some(n => n && (TRUSTED_SENDERS.includes(String(n).trim()) || LEAGUE_ONLY.includes(String(n).trim())));
+  return [name, saved, typed].some(n => n && LEAGUE_SENDERS.includes(String(n).trim()));
 }
 function stripUpdateTags(text){ return text.replace(/(^|\s)@(league|commish)\b/gi, ' ').replace(/\s+/g, ' ').trim(); }
 function extractMentions(text, name){
   const low = text.toLowerCase();
   const names = ROSTER_NAMES.filter(n => low.includes('@' + n.toLowerCase()));
-  const commish = canCommishNote(name) && /(^|\s)@commish\b/i.test(text);
-  const league = !commish && canCommish(name) && /(^|\s)@league\b/i.test(text);
-  return { names, league, commish };
+  const league = canCommish(name) && /(^|\s)@league\b/i.test(text);
+  return { names, league, commish: false };
 }
 function highlightMentions(html, me){
   const names = ROSTER_NAMES.slice().sort((a,b)=>b.length-a.length).map(n=>escapeHtml(n).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
@@ -1607,13 +1652,10 @@ function renderMentionBox(){
   if(mq.q){
     list = ROSTER_NAMES.filter(n => n.toLowerCase().split(' ').some(w => w.startsWith(mq.q)) || n.toLowerCase().startsWith(mq.q)).slice(0, 8);
   }
-  if(canCommishNote() && (!mq.q || 'commish'.startsWith(mq.q))) list.unshift('commish');
   if(canCommish() && (!mq.q || 'league'.startsWith(mq.q))) list.unshift('league');
   if(!list.length){ box.classList.remove('open'); return; }
   box.innerHTML = list.map(n => n === 'league'
     ? '<div class="banter-name-suggestion" data-name="league"><b>@league</b> · League Update to everyone (emails all)</div>'
-    : n === 'commish'
-    ? '<div class="banter-name-suggestion" data-name="commish"><b>@Commish</b> · Note from the Commissioner to everyone (emails all)</div>'
     : '<div class="banter-name-suggestion" data-name="' + escapeHtml(n) + '">' + escapeHtml(n) + '</div>').join('');
   box.classList.add('open');
 }
@@ -1688,7 +1730,7 @@ const EB_KEY = 'banterEveryoneDismissed';
 let currentLeagueId = '';
 function showLeagueAlert(id, kind){
   if(kind !== undefined) window.leagueKind = kind;
-  const tg = document.querySelector('#banterToggleBtn .ch-tag'); if(tg) tg.textContent = window.leagueKind === 'commish' ? LABEL_COMMISH : LABEL_LEAGUE;
+  const tg = document.querySelector('#banterToggleBtn .ch-tag'); if(tg) tg.textContent = 'NEW UPDATE';
   let dismissed = ''; try { dismissed = localStorage.getItem(EB_KEY) || ''; } catch(e){}
   currentLeagueId = id || '';
   const seen = (dismissed === id) || (window.remoteSeen && window.remoteSeen.btn === id);
@@ -1744,6 +1786,89 @@ document.getElementById('shareSiteBtn').addEventListener('click', async ()=>{
   }
 });
 
+// ---- League email popup (subject + teaser) ----
+const EM_SUBJECTS = ['League Update','Important Info','Weather Update','Schedule Change'];
+window._emailChosen = null;
+function emailEsc(t){ return String(t||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function defaultTeaser(text){
+  const t = stripUpdateTags(text).replace(/\s+/g,' ').trim();
+  if(t.length <= 60) return t;
+  const cut = t.slice(0, 61);
+  const i = cut.lastIndexOf(' ');
+  return (i > 0 ? cut.slice(0, i) : t.slice(0, 60)).trim();
+}
+function emailSenderLabel(kind){
+  if(kind === 'commish') return 'From the Commissioner';
+  if(kind === 'cfo') return 'From the Treasurer';
+  return 'From League Administration';
+}
+function buildEmailPreviewHtml(teaser, label, first){
+  const greet = first ? first + ',' : 'Hello,';
+  return '<div style="background:#F6F1E6;border-radius:8px;overflow:hidden;font-family:Arial,sans-serif;">'
+    + '<div style="background:#1E3A2B;padding:14px 18px;color:#fff;font-size:15px;font-weight:bold;"><img src="sandbandit-logo.png" width="26" height="26" alt="" style="vertical-align:middle;border-radius:50%;margin-right:8px;border:0">SandBandit.com</div>'
+    + '<div style="padding:18px;">'
+    + '<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#B6902E;font-weight:bold;margin-bottom:10px;">' + emailEsc(label) + '</div>'
+    + '<p style="font-size:16px;color:#221F19;line-height:1.5;margin:0 0 6px">' + emailEsc(greet) + '</p>'
+    + '<p style="font-size:16px;color:#221F19;line-height:1.5;margin:0 0 18px">' + emailEsc(teaser) + '</p>'
+    + '<div style="margin:0 0 6px"><span style="display:inline-block;background:#B6902E;color:#221F19;padding:12px 20px;border-radius:999px;font-weight:bold;font-size:14px;">View full update on SandBandit.com</span></div>'
+    + '</div></div>';
+}
+function openEmailPopup(kind, by, text){
+  return new Promise(resolve => {
+    const ov = document.getElementById('emailOverlay');
+    const subj = document.getElementById('emSubject'), tz = document.getElementById('emTeaser');
+    const cnt = document.getElementById('emCount'), err = document.getElementById('emError');
+    const chipsEl = document.getElementById('emChips');
+    const subjects = ['League Update','Weather Update'];
+    const dustin = isAdmin || by === 'Dustin Peugeot';
+    if(kind === 'commish' || dustin) subjects.push('From the Commish');
+    if(kind === 'cfo' || dustin) subjects.push('League Money Update');
+    subj.value = subjects[0];
+    tz.value = defaultTeaser(text);
+    err.style.display = 'none';
+    document.getElementById('emEdit').style.display = '';
+    document.getElementById('emPrevPane').style.display = 'none';
+    function syncChips(){ chipsEl.querySelectorAll('.em-chip').forEach(c => c.classList.toggle('on', c.dataset.s === subj.value.trim())); }
+    chipsEl.innerHTML = subjects.map(x => '<button type="button" class="em-chip" data-s="' + emailEsc(x) + '">' + emailEsc(x) + '</button>').join('');
+    function syncCount(){ cnt.textContent = tz.value.length + '/60'; cnt.classList.toggle('max', tz.value.length >= 60); }
+    function done(val){
+      ov.classList.remove('open');
+      chipsEl.onclick = subj.oninput = tz.oninput = null;
+      ['emCancel','emPreview','emSend','emBack','emSend2'].forEach(id => document.getElementById(id).onclick = null);
+      resolve(val);
+    }
+    function collect(){
+      const s = subj.value.replace(/\s+/g,' ').trim(), t = tz.value.replace(/\s+/g,' ').trim().slice(0,60);
+      if(!s){ err.textContent = 'Add a subject.'; err.style.display = 'block'; return null; }
+      if(!t){ err.textContent = 'Add a teaser.'; err.style.display = 'block'; return null; }
+      err.style.display = 'none';
+      return { subject: s, teaser: t };
+    }
+    chipsEl.onclick = e => { const b = e.target.closest('.em-chip'); if(!b) return; subj.value = b.dataset.s; syncChips(); };
+    subj.oninput = syncChips;
+    tz.oninput = syncCount;
+    document.getElementById('emCancel').onclick = () => done(null);
+    document.getElementById('emPreview').onclick = () => {
+      const v = collect(); if(!v) return;
+      const first = String(((getSavedIdentity()||{}).name) || document.getElementById('banterName').value || '').trim().split(/\s+/)[0];
+      document.getElementById('emPrevSubj').textContent = v.subject;
+      document.getElementById('emPrevFrame').innerHTML = buildEmailPreviewHtml(v.teaser, emailSenderLabel(kind), first);
+      document.getElementById('emEdit').style.display = 'none';
+      document.getElementById('emPrevPane').style.display = '';
+    };
+    document.getElementById('emBack').onclick = () => {
+      document.getElementById('emPrevPane').style.display = 'none';
+      document.getElementById('emEdit').style.display = '';
+    };
+    const send = () => { const v = collect(); if(v) done(v); };
+    document.getElementById('emSend').onclick = send;
+    document.getElementById('emSend2').onclick = send;
+    syncChips(); syncCount();
+    ov.classList.add('open');
+    setTimeout(() => { try{ tz.focus(); tz.setSelectionRange(tz.value.length, tz.value.length); }catch(e){} }, 50);
+  });
+}
+
 async function claimOrVerifyAndPost(name, pin, text){
   const result = await verifyOrClaimIdentity(name, pin);
   if(!result.ok) return result;
@@ -1760,10 +1885,19 @@ async function claimOrVerifyAndPost(name, pin, text){
   const mm = extractMentions(text, name);
   const tagged = mm.names;
   if(tagged.length) doc.mentions = tagged;
-  if(mm.league || mm.commish){ doc.text = stripUpdateTags(text).slice(0,280); }
-  if(mm.league){ doc.leagueUpdate = true; doc.by = name; doc.name = 'League Admin'; }
-  if(mm.commish){ doc.leagueUpdate = true; doc.kind = 'commish'; doc.by = name; doc.name = 'Commissioner'; }
+  if(mm.league){ doc.text = stripUpdateTags(text).slice(0,280); }
+  if(mm.league){
+    const k = senderKind(name);
+    doc.leagueUpdate = true; doc.by = name;
+    doc.name = k === 'commish' ? 'Commissioner' : (k === 'cfo' ? 'Treasurer' : 'League Administration');
+    if(k) doc.kind = k;
+  }
+  if(mm.league && window._emailChosen){
+    doc.emailSubject = window._emailChosen.subject;
+    doc.emailTeaser = window._emailChosen.teaser;
+  }
   await banterDb.collection('banterComments').add(doc);
+  window._emailChosen = null;
   return { ok:true };
 }
 
@@ -1805,6 +1939,7 @@ function openBanterPinModal(name, isClaim){
   document.getElementById('banterPinModalInput').focus();
 }
 function closeBanterPinModal(){
+  window._emailChosen = null;
   document.getElementById('banterPinOverlay').classList.remove('open');
 }
 
@@ -1825,6 +1960,13 @@ async function postBanterComment(){
   if(!ROSTER_NAMES.includes(name)){ errorEl.textContent='Pick your name from the suggestions list.'; errorEl.style.display='block'; return; }
   if(!text && !banterImg && !banterVideoFile){ errorEl.textContent='Type something or add a photo or video to post.'; errorEl.style.display='block'; return; }
 
+  const wl = extractMentions(text, name);
+  if(wl.league && !window._emailChosen){
+    const pick = await openEmailPopup(senderKind(name) || 'league', name, text);
+    if(!pick) return;
+    window._emailChosen = pick;
+  }
+
   const saved = getSavedIdentity();
   if(saved && saved.name === name && saved.pin){
     // this device already proved it's this person — no modal needed, post directly
@@ -1838,9 +1980,11 @@ async function postBanterComment(){
         setBanterVideo(null);
         updateBanterCharCount();
       } else {
+        window._emailChosen = null;
         errorEl.textContent = result.message; errorEl.style.display='block';
       }
     } catch(err){
+      window._emailChosen = null;
       errorEl.textContent = 'Something went wrong posting that — try again.'; errorEl.style.display='block';
     }
     postBtn.disabled = false; postBtn.textContent = 'Post';
@@ -1943,13 +2087,13 @@ function renderLeagueBar(snapshot){
   const unread = ups.filter(d => !isLeagueRead(d.id)).length;
   let html = '';
   if(!isLeagueRead(latest.id)){
-    html += `<div class="lb-pin"><div class="lb-pin-head"><span class="banter-league-label">${c.kind === 'commish' ? LABEL_COMMISH : LABEL_LEAGUE}</span><span class="lb-pin-time">${formatBanterTime(c.createdAt)}</span></div>${c.text?`<div class="lb-pin-text">${highlightMentions(escapeHtml(c.text))}</div>`:''}<button type="button" class="lb-read" id="lbGotIt">Mark as read</button></div>`;
+    html += `<div class="lb-pin"><div class="lb-pin-head"><span class="banter-league-label">${leagueLabel(c.kind)}</span><span class="lb-pin-time">${formatBanterTime(c.createdAt)}</span></div>${c.text?`<div class="lb-pin-text">${highlightMentions(escapeHtml(c.text))}</div>`:''}<button type="button" class="lb-read" id="lbGotIt">Mark as read</button></div>`;
   }
   html += `<button type="button" class="lb-slim" id="lbSlim" aria-expanded="${wasOpen}"><span>\ud83d\udce3 League Updates${unread?` <span class="lb-unread">${unread} UNREAD</span>`:` <span class="lb-uptodate"><i>\u2713</i>You're up to date!</span>`}</span><svg class="lb-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   html += `<div class="lb-list" id="lbList" ${wasOpen?'':'hidden'}>` + ups.slice(0,10).map(d => {
     const x = d.data(), rd = isLeagueRead(d.id);
     const tag = rd ? `<span class="lb-state read" aria-label="Read" title="Read">\u2713</span>` : `<span class="lb-state unread">UNREAD</span><button type="button" class="lb-mini" data-read="${d.id}">Mark as read</button>`;
-    return `<div class="lb-item"><div class="lb-kind-row"><span class="banter-league-label">${x.kind === 'commish' ? LABEL_COMMISH : LABEL_LEAGUE}</span></div><div class="lb-item-head"><span class="lb-item-time">${formatBanterTime(x.createdAt)}</span>${tag}</div>${highlightMentions(escapeHtml(x.text||''))}</div>`;
+    return `<div class="lb-item"><div class="lb-kind-row"><span class="banter-league-label">${leagueLabel(x.kind)}</span></div><div class="lb-item-head"><span class="lb-item-time">${formatBanterTime(x.createdAt)}</span>${tag}</div>${highlightMentions(escapeHtml(x.text||''))}</div>`;
   }).join('') + `<button type="button" class="lb-close" id="lbClose">\u2715 Close</button></div>`;
   bar.innerHTML = html; bar.style.display = 'block';
 }
@@ -1995,7 +2139,7 @@ function renderBanterComments(snapshot){
     const hasDisliked = dislikes[deviceId];
     const taggedMe = !!(saved && ((c.mentions||[]).includes(saved.name)));
     const isLeague = c.leagueUpdate === true;
-    const tagLabel = isLeague ? '<span class="banter-league-label">'+QUIET_LIGHT+(isCommishPost ? LABEL_COMMISH : LABEL_LEAGUE)+'</span>' : '';
+    const tagLabel = isLeague ? '<span class="banter-league-label">'+QUIET_LIGHT+leagueLabel(c.kind)+'</span>' : '';
     return `<div class="banter-comment${isLeague?' is-league':(taggedMe?' is-tagged':'')}">
       <div class="banter-comment-head">
         ${isLeague ? '' : `<span class="banter-comment-name">${escapeHtml(c.name||'Unknown')}</span>`}${tagLabel}
