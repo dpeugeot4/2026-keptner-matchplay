@@ -591,28 +591,39 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .banter-pin-overlay.open{display:flex;}
   /* ---- 2027 RSVP ---- */
   .rsvp{max-width:760px;margin:14px auto 0;padding:0 14px;box-sizing:border-box;}
-  .rsvp-in{background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:16px;box-shadow:var(--shadow);}
-  .rsvp-k{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A6A12;text-align:center;}
-  .rsvp-q{font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:700;color:var(--green-dark);margin:6px 0 14px;text-align:center;}
+  .rsvp-in{background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:10px 14px 9px;box-shadow:var(--shadow);}
+  .rsvp-k{font-family:'IBM Plex Mono',monospace;font-size:13.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7A5C0B;text-align:center;line-height:1.2;}
+  .rsvp-q{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:700;color:var(--green-dark);margin:2px 0 8px;line-height:1.15;text-align:center;}
   .rsvp-btns{display:flex;gap:10px;}
-  .rsvp-btn{flex:1;font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:15px;letter-spacing:.05em;text-transform:uppercase;padding:14px 10px;border-radius:999px;cursor:pointer;border:2px solid var(--green-dark);}
+  .rsvp-btn{flex:1;font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:15px;letter-spacing:.05em;text-transform:uppercase;padding:10px 10px;border-radius:999px;cursor:pointer;border:2px solid var(--green-dark);}
   .rsvp-btn.yes{background:#2E7D32;border-color:#2E7D32;color:#fff;}
   .rsvp-btn.no{background:#C0392B;border-color:#C0392B;color:#fff;}
+  .rsvp-btn{transition:transform .15s ease,box-shadow .15s ease,background .15s ease;}
+  .rsvp-btn.yes:hover:not(:disabled){transform:scale(1.05);box-shadow:0 6px 16px rgba(46,125,50,.45);background:#256B29;}
+  .rsvp-btn.no:hover:not(:disabled){transform:scale(1.05);box-shadow:0 6px 16px rgba(192,57,43,.45);background:#A93226;}
+  .rsvp-btn:active:not(:disabled){transform:scale(.98);}
   .rsvp-btn:disabled{opacity:.6;cursor:default;}
-  .rsvp-ans{text-align:center;font-size:15px;color:var(--ink);font-family:'Inter',sans-serif;}
-  .rsvp-ans b.in{color:#2E7D32;} .rsvp-ans b.out{color:var(--ink-soft);}
-  .rsvp-link{background:none;border:none;padding:0;margin-left:8px;color:#1a4fd8;font:600 13px 'Inter',sans-serif;cursor:pointer;text-decoration:underline;}
-  .rsvp-count{margin-top:12px;padding:10px 0 0;border:0;border-top:1px solid var(--card-border);background:none;width:100%;text-align:left;font:600 14px 'Inter',sans-serif;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;}
+  .rsvp-ans{margin-top:12px;text-align:center;font-size:15px;line-height:1.35;color:var(--ink);font-family:'Inter',sans-serif;}
+  .rsvp-ans b.in,.rsvp-ans b.out{font-size:24px;line-height:1.3;} .rsvp-ans b.in{color:#2E7D32;} .rsvp-ans b.out{color:#C0392B;}
+  .rsvp-link{display:block;margin:8px auto 0;background:none;border:none;padding:0;color:var(--ink-soft);font:400 12px 'Inter',sans-serif;cursor:pointer;text-decoration:underline;opacity:.8;}
+  .rsvp-link:hover{color:#1a4fd8;opacity:1;}
+  .rsvp.done .rsvp-in{padding:7px 14px 7px;}
+  .rsvp.done .rsvp-ans{margin-top:0;font-size:13.5px;line-height:1.2;}
+  .rsvp.done .rsvp-ans b.in,.rsvp.done .rsvp-ans b.out{font-size:20px;line-height:1.15;}
+  .rsvp.done .rsvp-link{display:inline;margin:0 0 0 8px;font-size:11.5px;}
+  .rsvp.done .rsvp-count{margin-top:5px;padding-top:5px;font-size:13px;}
+  .rsvp.done .rsvp-caret{width:22px;height:22px;}
+  .rsvp-count{margin-top:8px;padding:7px 0 0;border:0;border-top:1px solid var(--card-border);background:none;width:100%;text-align:left;font:600 14px 'Inter',sans-serif;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;}
   .fmt-head + .statwrap{margin-top:0!important;}
-  .rsvp{margin-top:16px;}
-  .fmt-head{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:700;color:var(--green-dark);text-align:center;margin:20px 14px 12px;}
+  .rsvp{margin-top:10px;}
+  .fmt-head{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:700;color:var(--green-dark);text-align:center;margin:12px 14px 8px;}
   .rsvp-cost{text-align:center;font:600 13px 'Inter',sans-serif;color:var(--ink);margin-top:6px;line-height:1.35;}
   .rsvp-right{display:flex;align-items:center;gap:8px;}
   .rsvp-vr{font:700 13px 'Inter',sans-serif;color:#1a4fd8;}
   .rsvp-caret{flex:none;width:28px;height:28px;border-radius:50%;background:#14213D;color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .2s;}
   .rsvp-count[aria-expanded=true] .rsvp-caret{transform:rotate(180deg);}
-  .rsvp-list{margin:10px 0 0;padding:0;list-style:none;columns:2;column-gap:18px;font:14px 'Inter',sans-serif;color:var(--ink);}
-  .rsvp-list li{padding:3px 0;break-inside:avoid;}
+  .rsvp-list{margin:6px 0 0;padding:0;list-style:none;columns:2;column-gap:18px;font:14px 'Inter',sans-serif;color:var(--ink);}
+  .rsvp-list li{padding:1px 0;break-inside:avoid;}
   .rsvp-list li::before{content:'\2713';color:#2E7D32;font-weight:800;margin-right:6px;}
   .rr-h{text-align:left;font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;margin:10px 0 4px;color:var(--green-dark);}
   .rr-row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #eee;font-size:13px;}
@@ -699,6 +710,7 @@ button.stat{justify-content:flex-start!important;padding-top:14px!important;padd
 button.stat .cue{margin-top:auto!important;padding-top:4px}
 button.stat .cue{flex-direction:column!important;gap:0!important;line-height:1}
 button.stat .cue::before{content:"View";font:600 12px/1 Inter,sans-serif;margin-bottom:1px}
+button.stat.fmtbtn .cue::before{content:"Details"}
 button.stat{min-height:116px!important}
 .shotgun-ticker{display:inline-block;margin-top:14px;background:rgba(255,255,255,.08);border:1px solid rgba(231,200,115,.35);border-radius:6px;color:var(--gold-soft);font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:8px 14px}
 .shotgun-ticker .shotgun-time{color:#fff;letter-spacing:.02em}
@@ -829,10 +841,11 @@ button.stat[data-s="purse"] b{margin-top:4px}
 .statwrap.stuck button.stat[data-s="purse"] b{margin-top:3px}
 /* selected tile: strong differentiation */
 button.stat[aria-expanded="true"]{background:#F3E6BC!important;border-color:#C9A227!important;border-bottom-color:#8A6F14!important;box-shadow:0 0 0 3px #C9A227,0 6px 14px rgba(20,33,61,.22)!important;transform:translateY(-1px)}
-button.stat[aria-expanded="true"] b{color:#14213D!important}
+button.stat[aria-expanded="true"]{background:#14213D!important;border-color:#C9A227!important;border-bottom-color:#8A6F14!important;box-shadow:0 0 0 3px #C9A227,0 8px 16px rgba(20,33,61,.35)!important}
+button.stat[aria-expanded="true"] b{color:#fff!important}
+button.stat[aria-expanded="true"] .cue,button.stat[aria-expanded="true"] .cue::before{color:#fff!important;text-decoration:none!important}
 button.stat[aria-expanded="true"] span{color:#5A4A12!important}
-button.stat[aria-expanded="true"] .cue,button.stat[aria-expanded="true"] .cue *{color:#14213D!important;stroke:#14213D}
-button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
+button.stat[aria-expanded="true"] .cue,button.stat[aria-expanded="true"] .cue *{color:#fff!important;stroke:#fff!important}
 
 /* hamburger left, Updated tucked under the logo */
 .tb-brand{position:relative;flex:none;display:flex;align-items:center;gap:7px}
@@ -1014,8 +1027,8 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1 1"/></feComponentTransfer></filter></svg>
 <section class="rsvp" id="rsvpCard"><div class="rsvp-in">
-  <div class="rsvp-k">RSVP Deadline February 1st 2027</div>
-  <div class="rsvp-q">Are you in?</div>
+  <div class="rsvp-k" id="rsvpK">RSVP Deadline February 1st 2027</div>
+  <div class="rsvp-q" id="rsvpQ">Are you in?</div>
   <div id="rsvpBody"></div>
   <button type="button" class="rsvp-count" id="rsvpToggle" aria-expanded="false"><span id="rsvpCount">&nbsp;</span><span class="rsvp-right" id="rsvpRight"><span class="rsvp-vr">View roster</span><span class="rsvp-caret" id="rsvpCaret"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></span></button>
   <ul class="rsvp-list" id="rsvpList" style="display:none;"></ul>
@@ -1026,7 +1039,7 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
   <button type="button" class="stat" data-s="players" aria-expanded="false" aria-controls="statPanel"><b>36<br>Players</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
   <button type="button" class="stat" data-s="divisions" aria-expanded="false" aria-controls="statPanel"><b>4<br>Divisions</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
   <button type="button" class="stat fmtbtn" data-go="formatSec"><b>New<br>Format</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
-  <button type="button" class="stat" data-s="weeks" aria-expanded="false" aria-controls="statPanel"><b>View<br>Schedule</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
+  <button type="button" class="stat" data-s="weeks" aria-expanded="false" aria-controls="statPanel"><b>Season<br>Schedule</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
   <button type="button" class="stat" data-s="purse" aria-expanded="false" aria-controls="statPanel"><b>$9,000</b><span>Purse</span><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
 </div>
 </div>
@@ -2333,9 +2346,11 @@ function renderRsvp(){
   const body = document.getElementById('rsvpBody'); if(!body) return;
   const mine = rsvpMine();
   if(mine && mine.status){
-    body.innerHTML = '<div class="rsvp-ans">' + (mine.status === 'in' ? '<b class="in">\u2713 You\u2019re IN for 2027.</b> See you out there!' : '<b class="out">You\u2019re OUT for 2027.</b> Thanks for letting us know.') + '<button type="button" class="rsvp-link" id="rsvpChange">Change my answer</button></div>';
-    document.getElementById('rsvpChange').onclick = () => { body.innerHTML = rsvpButtons(); wireRsvpButtons(); };
-  } else { body.innerHTML = rsvpButtons(); wireRsvpButtons(); }
+    body.innerHTML = '<div class="rsvp-ans">' + (mine.status === 'in' ? '<b class="in">\u2713 You\u2019re IN for 2027</b><br>See you out there!' : '<b class="out">You\u2019re OUT for 2027</b><br>We\u2019re sorry to see you go.') + '<button type="button" class="rsvp-link" id="rsvpChange">Change RSVP</button></div>';
+    document.getElementById('rsvpChange').onclick = () => { document.getElementById('rsvpCard').classList.remove('done'); const q = document.getElementById('rsvpQ'); if(q) q.style.display = ''; const k = document.getElementById('rsvpK'); if(k) k.style.display = ''; body.innerHTML = rsvpButtons(); wireRsvpButtons(); };
+    document.getElementById('rsvpCard').classList.add('done');
+    const q0 = document.getElementById('rsvpQ'); if(q0) q0.style.display = 'none'; const k0 = document.getElementById('rsvpK'); if(k0) k0.style.display = 'none';
+  } else { document.getElementById('rsvpCard').classList.remove('done'); const q1 = document.getElementById('rsvpQ'); if(q1) q1.style.display = ''; const k1 = document.getElementById('rsvpK'); if(k1) k1.style.display = ''; body.innerHTML = rsvpButtons(); wireRsvpButtons(); }
   const ins = Object.values(rsvpData).filter(x => x && x.status === 'in').map(x => x.name).sort((a,b) => a.localeCompare(b));
   document.getElementById('rsvpCount').textContent = ins.length + (ins.length === 1 ? ' player is in thus far' : ' players are in thus far');
   const tg = document.getElementById('rsvpToggle'), ul = document.getElementById('rsvpList');
@@ -2358,8 +2373,8 @@ function setRsvp(status){
       await banterDb.collection(RSVP_COL).doc(slugifyName(me.name)).set({ name: me.name, status: status, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
       rsvpData[slugifyName(me.name)] = { name: me.name, status: status };
       renderRsvp();
-      toastMsg(status === 'in' ? 'You\u2019re in!' : 'Got it. Thanks!');
-    } catch(e){ toastMsg('Could not save. Try again.'); renderRsvp(); }
+      toastMsg(status === 'in' ? "Welcome back- You're In!" : 'You\u2019ll be missed!', 2200);
+    } catch(e){ try{ console.error('RSVP save failed', e); }catch(x){} toastMsg('Could not save. Try again.'); renderRsvp(); }
     if(typeof updateAlertsPrompt === 'function') try{ updateAlertsPrompt(); }catch(e){}
   });
 }
@@ -2515,7 +2530,7 @@ function updateAlertsPrompt(){
     if(Notification.permission === 'granted') toastMsg('\u2713 Alerts are on');
   });
 }
-function toastMsg(m){ const t = document.createElement('div'); t.className = 'lb-toast'; t.textContent = m; document.body.appendChild(t); setTimeout(()=>{ try{ t.remove(); }catch(e){} }, 1500); }
+function toastMsg(m, ms){ const t = document.createElement('div'); t.className = 'lb-toast'; t.textContent = m; document.body.appendChild(t); setTimeout(()=>{ try{ t.remove(); }catch(e){} }, ms || 1500); }
 function maybeRequestNotificationPermission(){ updateAlertsPrompt(); }
 
 function startBanterUnreadListener(){
