@@ -550,6 +550,15 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .ios-install svg{vertical-align:-3px}
   .ios-sub{display:block;margin:2px 0 4px;font-size:14px;line-height:1.35;color:#3A3A32}
   .ios-x{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(20,33,61,.12);color:#14213D;font-size:12px;cursor:pointer}
+  .alerts-prompt,.ios-install{position:relative}
+  .ios-x{top:6px;right:6px;width:24px;height:24px;line-height:24px;padding:0;z-index:2}
+  .ios-install>.ios-txt,.alerts-prompt>.t{padding-right:0}
+  .ios-never{display:block;margin:6px 0 0 auto;background:none;border:0;padding:4px 0 0;font:600 12px 'Inter',sans-serif;color:#5a5a50;text-decoration:underline;cursor:pointer}
+  .alerts-prompt .ios-x,.ios-install .ios-x{background:rgba(20,33,61,.12)!important;color:#14213D!important;border:0!important;box-shadow:none!important;font-size:12px!important;min-width:0!important;margin:0!important}
+  .alerts-prompt .ios-never,.ios-install .ios-never{background:none!important;color:#5a5a50!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:4px 0 0!important;width:auto!important;min-width:0!important;font:600 12px 'Inter',sans-serif!important;text-decoration:underline;margin:6px 0 0 auto!important;display:block}
+  .alerts-prompt .ios-x,.ios-install .ios-x{top:3px!important;right:3px!important;width:22px!important;height:22px!important;line-height:22px!important;border-radius:50%!important;padding:0!important}
+  .alerts-prompt .t,.ios-install .t{padding-top:10px}
+  .alerts-prompt .ios-never,.ios-install .ios-never{margin-top:0!important}
   .rl-sum{font-weight:700;margin:6px 0}
   .rl-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .rl-cols h4{margin:0 0 4px;font:800 11px 'IBM Plex Mono',monospace;letter-spacing:.05em}
@@ -2339,6 +2348,7 @@ function getBanterLastSeenTime(){
   return now;
 }
 function markBanterSeen(){
+  try { localStorage.removeItem('sbPendingTag'); } catch(e){}
   try { localStorage.setItem(BANTER_LAST_SEEN_KEY, new Date().toISOString()); } catch(e){}
   updateBanterBadge(0,0);
   setSwCount(0);
@@ -2492,6 +2502,7 @@ initRsvp();
   try { const q = new URLSearchParams(location.search); e = q.get('e') || ''; u = q.get('u') || ''; } catch(x){}
   if(!/^[A-Za-z0-9_-]{1,60}$/.test(e) || !/^[a-z0-9-]{1,60}$/.test(u)) return;
   try { history.replaceState(null, '', location.pathname + location.hash); } catch(x){}
+  try { localStorage.setItem('sbPendingTag', JSON.stringify({e:e,u:u})); } catch(x){}
   const key = 'sbEmailVisit_' + e + '_' + u;
   try { if(localStorage.getItem(key)) return; } catch(x){}
   let tries = 0;
@@ -2558,21 +2569,30 @@ const SHARE_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
 function iosHead(){ return '<b class="t"><img class="ios-ico" alt="" src="' + ((document.querySelector('link[rel=apple-touch-icon]')||{}).href||'sandbandit-logo.png') + '"><span class="ios-txt"><span class="ios-l1">SandBandit Mobile App.</span><span class="ios-l2">Easy access and alerts!</span></span><svg class="ios-rec" viewBox="0 0 90 19" role="img" aria-label="Recommended"><rect width="90" height="19" rx="9.5" fill="#2E7D32"/><text x="45" y="12.95" text-anchor="middle" textLength="72" lengthAdjust="spacing" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="9.5" font-weight="700">RECOMMENDED</text></svg></b>'; }
 function iosSteps(){ return '<ol><li>Open a new browser window on your phone (Safari or Chrome) and go to <b>SandBandit.com</b> (not by clicking an email link)</li><li>Tap the Share button ' + SHARE_ICON + ' in your browser, then <b>Add to Home Screen</b>, then <b>Add</b></li><li>Open <b>SandBandit</b> from your Home Screen</li></ol>'; }
 const IOS_BANNER_KEY = 'sbIosInstallDismissed';
+const IOS_ALERTS_KEY = 'sbIosAlertsBoxDismissed';
+var iosClosedNow = {};
+function iosBoxHtml(){ return '<button type="button" class="ios-x" aria-label="Close">\u2715</button>' + iosHead() + iosSteps() + '<button type="button" class="ios-never">Don\u2019t show this again</button>'; }
+function iosBoxWire(el, key){
+  var x = el.querySelector('.ios-x'), n = el.querySelector('.ios-never');
+  x.addEventListener('click', function(){ iosClosedNow[key] = 1; el.style.display = 'none'; });
+  n.addEventListener('click', function(){ try { localStorage.setItem(key, '1'); } catch(e){} el.style.display = 'none'; });
+}
+function iosBoxHidden(key){ var g = false; try { g = !!localStorage.getItem(key); } catch(e){} return g || !!iosClosedNow[key]; }
 function updateIosInstall(){
   const el = document.getElementById('iosInstall'); if(!el) return;
-  let gone = false; try { gone = !!localStorage.getItem(IOS_BANNER_KEY); } catch(e){}
-  if(!isIosDevice() || isStandaloneApp() || gone){ el.style.display = 'none'; return; }
-  el.innerHTML = '<button type="button" class="ios-x" id="iosInstallX" aria-label="Dismiss">\u2715</button>' + iosHead() + iosSteps();
+  if(!isIosDevice() || isStandaloneApp() || iosBoxHidden(IOS_BANNER_KEY)){ el.style.display = 'none'; return; }
+  el.innerHTML = iosBoxHtml();
   el.style.display = 'block';
-  document.getElementById('iosInstallX').addEventListener('click', ()=>{ try { localStorage.setItem(IOS_BANNER_KEY, '1'); } catch(e){} el.style.display = 'none'; });
+  iosBoxWire(el, IOS_BANNER_KEY);
 }
 setTimeout(updateIosInstall, 600);
 function updateAlertsPrompt(){
   const el = document.getElementById('alertsPrompt'); if(!el) return;
   const id = getSavedIdentity(); const signed = !!(id && id.name);
   if(isIosDevice() && !isStandaloneApp()){
-    el.innerHTML = iosHead() + iosSteps();
-    el.style.display = 'block'; return;
+    if(iosBoxHidden(IOS_ALERTS_KEY)){ el.style.display = 'none'; return; }
+    el.innerHTML = iosBoxHtml();
+    el.style.display = 'block'; iosBoxWire(el, IOS_ALERTS_KEY); return;
   }
   if(typeof Notification === 'undefined'){ el.style.display = 'none'; return; }
   const perm = Notification.permission;
@@ -2618,6 +2638,11 @@ function startBanterUnreadListener(){
       // While the chatter is open you are reading it live, so nothing counts as new.
       const panelEl = document.getElementById('banterPanel');
       if(panelEl && panelEl.classList.contains('open')){ markBanterSeen(); return; }
+      // Arrived from a "you were tagged" email: show the tag badge even on a new browser or app
+      try {
+        const pt = JSON.parse(localStorage.getItem('sbPendingTag') || 'null');
+        if(pt && pt.e){ tagged = Math.max(tagged, 1); count = Math.max(count, 1); }
+      } catch(e){}
       updateBanterBadge(count, tagged);
     }, err => { console.error('[Banter] Unread-count listener failed:', err); });
 }
