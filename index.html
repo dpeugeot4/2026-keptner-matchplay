@@ -960,7 +960,7 @@ button.stat[aria-expanded="true"] .cue,button.stat[aria-expanded="true"] .cue *{
       <input type="text" id="emSubject" class="em-input" maxlength="80" autocomplete="off">
       <div class="em-label"><span>Teaser (60 characters max)</span><span class="em-count" id="emCount">0/60</span></div>
       <input type="text" id="emTeaser" class="em-input" maxlength="60" autocomplete="off">
-      <div class="em-note">Email always ends with "View full update on SandBandit.com"</div>
+      <div class="em-note">Email always has a "View full update" button</div>
       <div class="banter-pin-modal-error" id="emError" style="display:none;"></div>
       <div class="em-actions">
         <button type="button" class="banter-pin-cancel-btn" id="emCancel">Cancel</button>
@@ -1434,7 +1434,7 @@ async function renderReadLog(){
     const ok = arr.indexOf(sel) >= 0 || (pr && pr.seen_pin === sel);
     (ok ? readers : notYet).push(n);
   });
-  const upSubject = d => { const x = d.data(); return String(x.emailSubject || (x.kind === 'commish' ? 'Note from the Commissioner' : 'League Update')).replace(/\s+/g,' ').slice(0,50); };
+  const upSubject = d => { const x = d.data(); return String(x.emailSubject || (x.kind === 'commish' ? 'Commissioner\u2019s Note' : (x.kind === 'cfo' ? 'Treasurer\u2019s Note' : 'League Notice'))).replace(/\s+/g,' ').slice(0,50); };
    const opts = ups.map(d => `<option value="${d.id}" ${d.id===sel?'selected':''}>${escapeHtml(formatBanterTime(d.data().createdAt))} \u2014 ${escapeHtml(upSubject(d))}</option>`).join('');
    const selDoc = ups.find(d => d.id === sel);
    const selTeaser = selDoc && selDoc.data().emailTeaser ? `<div class="rl-sum" style="font-weight:500">Email teaser: ${escapeHtml(selDoc.data().emailTeaser)}</div>` : '';
@@ -1675,7 +1675,7 @@ document.getElementById('banterFeed').addEventListener('click', (e)=>{
 // ---- @mentions ----
 const COMMISSIONER = 'Jeff Keptner';
 const LEAGUE_SENDERS = ['Jeff Keptner','Dustin Peugeot','Matt Gaspar'];
-const LABEL_LEAGUE = 'From League Administration', LABEL_COMMISH = 'From the Commissioner', LABEL_CFO = 'From the Treasurer';
+const LABEL_LEAGUE = 'League Notice', LABEL_COMMISH = 'Commissioner\u2019s Note', LABEL_CFO = 'Treasurer\u2019s Note';
 function leagueLabel(kind){ return kind === 'commish' ? LABEL_COMMISH : (kind === 'cfo' ? LABEL_CFO : LABEL_LEAGUE); }
 function senderKind(name){ return name === 'Jeff Keptner' ? 'commish' : (name === 'Matt Gaspar' ? 'cfo' : ''); }
 function canCommish(name){
@@ -1847,7 +1847,7 @@ document.getElementById('shareSiteBtn').addEventListener('click', async ()=>{
 });
 
 // ---- League email popup (subject + teaser) ----
-const EM_SUBJECTS = ['League Update','Important Info','Weather Update','Schedule Change'];
+const EM_SUBJECTS = ['League Notice','Weather Update'];
 window._emailChosen = null;
 function emailEsc(t){ return String(t||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function defaultTeaser(text){
@@ -1858,9 +1858,9 @@ function defaultTeaser(text){
   return (i > 0 ? cut.slice(0, i) : t.slice(0, 60)).trim();
 }
 function emailSenderLabel(kind){
-  if(kind === 'commish') return 'From the Commissioner';
-  if(kind === 'cfo') return 'From the Treasurer';
-  return 'From League Administration';
+  if(kind === 'commish') return 'Commissioner\u2019s Note';
+  if(kind === 'cfo') return 'Treasurer\u2019s Note';
+  return 'League Notice';
 }
 function buildEmailPreviewHtml(teaser, label, first){
   const greet = first ? first + ',' : 'Hello,';
@@ -1870,7 +1870,7 @@ function buildEmailPreviewHtml(teaser, label, first){
     + '<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#B6902E;font-weight:bold;margin-bottom:10px;">' + emailEsc(label) + '</div>'
     + '<p style="font-size:16px;color:#221F19;line-height:1.5;margin:0 0 6px">' + emailEsc(greet) + '</p>'
     + '<p style="font-size:16px;color:#221F19;line-height:1.5;margin:0 0 18px">' + emailEsc(teaser) + '</p>'
-    + '<div style="margin:0 0 6px"><span style="display:inline-block;background:#B6902E;color:#221F19;padding:12px 20px;border-radius:999px;font-weight:bold;font-size:14px;">View full update on SandBandit.com</span></div>'
+    + '<div style="margin:0 0 6px"><span style="display:inline-block;background:#B6902E;color:#221F19;padding:12px 20px;border-radius:999px;font-weight:bold;font-size:14px;">View full update</span></div>'
     + '</div></div>';
 }
 function openEmailPopup(kind, by, text){
@@ -1879,10 +1879,13 @@ function openEmailPopup(kind, by, text){
     const subj = document.getElementById('emSubject'), tz = document.getElementById('emTeaser');
     const cnt = document.getElementById('emCount'), err = document.getElementById('emError');
     const chipsEl = document.getElementById('emChips');
-    const subjects = ['League Update','Weather Update'];
     const dustin = isAdmin || by === 'Dustin Peugeot';
-    if(kind === 'commish' || dustin) subjects.push('From the Commish');
-    if(kind === 'cfo' || dustin) subjects.push('League Money Update');
+    const subjects = [];
+    if(kind === 'commish') subjects.push('Commissioner\u2019s Note');
+    if(kind === 'cfo') subjects.push('Treasurer\u2019s Note');
+    subjects.push('League Notice', 'Weather Update');
+    if(dustin && kind !== 'commish') subjects.push('Commissioner\u2019s Note');
+    if(dustin && kind !== 'cfo') subjects.push('Treasurer\u2019s Note');
     subj.value = subjects[0];
     tz.value = defaultTeaser(text);
     err.style.display = 'none';
@@ -1949,7 +1952,7 @@ async function claimOrVerifyAndPost(name, pin, text){
   if(mm.league){
     const k = senderKind(name);
     doc.leagueUpdate = true; doc.by = name;
-    doc.name = k === 'commish' ? 'Commissioner' : (k === 'cfo' ? 'Treasurer' : 'League Administration');
+    doc.name = k === 'commish' ? 'Commissioner' : (k === 'cfo' ? 'Treasurer' : 'League Notice');
     if(k) doc.kind = k;
   }
   if(mm.league && window._emailChosen){
