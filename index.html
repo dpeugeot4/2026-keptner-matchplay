@@ -531,12 +531,18 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
   .rl-x{display:block;width:100%;margin-top:10px;padding:9px;border:0;border-radius:8px;background:#EEE9D8;color:#14213D;font:700 13px Inter,sans-serif;cursor:pointer}
   .alerts-prompt{margin:0 0 12px;padding:12px;border:2px solid #14213D;border-radius:10px;background:#fff;font:13.5px/1.45 Inter,sans-serif;color:#14213D}
   .alerts-prompt b{display:block;font-size:14px;margin-bottom:2px}
+  .alerts-prompt b.t{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.3;margin-bottom:6px}
+  .alerts-prompt .ios-ico{width:30px;height:30px;border-radius:8px}
+  .alerts-prompt .ios-rec{height:17px}
   .alerts-prompt ol{margin:6px 0 0;padding-left:20px}
   .alerts-prompt ol b{display:inline;font-size:inherit;margin:0}
   .alerts-prompt svg{vertical-align:-3px}
   .alerts-prompt button{display:block;margin:10px 0 0 auto;background:#14213D;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:700 13px Inter,sans-serif;cursor:pointer}
   .ios-install{position:relative;max-width:560px;margin:10px auto 0;padding:12px 40px 12px 14px;background:#fff;border:2px solid #C9A227;border-radius:12px;font:13.5px/1.5 Inter,sans-serif;color:#14213D;text-align:left}
   .ios-install b.t{display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.3;margin-bottom:6px}
+  .ios-txt{display:block;min-width:0}
+  .ios-l1,.ios-l2{display:block}
+  .ios-rec{flex:none;margin-left:auto;align-self:center;height:19px;width:auto;display:block}
   .ios-ico{width:38px;height:38px;border-radius:9px;flex:none;box-shadow:0 1px 4px rgba(20,33,61,.25)}
   .ios-install ol{margin:0;padding-left:20px}
   .ios-install li{margin:3px 0}
@@ -2511,13 +2517,14 @@ document.getElementById('signinContinue').addEventListener('click', async () => 
   btn.disabled = false; btn.textContent = 'Continue';
 });
 const SHARE_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
-function iosSteps(){ return '<ol><li>Open a new browser window on your phone (Safari, Chrome or any browser) and go to <b>SandBandit.com</b> (not by clicking an email link)</li><li>Tap the Share button ' + SHARE_ICON + ' in your browser, then <b>Add to Home Screen</b>, then <b>Add</b></li><li>Open <b>SandBandit</b> from your Home Screen</li></ol>'; }
+function iosHead(){ return '<b class="t"><img class="ios-ico" alt="" src="' + ((document.querySelector('link[rel=apple-touch-icon]')||{}).href||'sandbandit-logo.png') + '"><span class="ios-txt"><span class="ios-l1">SandBandit Mobile App.</span><span class="ios-l2">Easy access and alerts!</span></span><svg class="ios-rec" viewBox="0 0 90 19" role="img" aria-label="Recommended"><rect width="90" height="19" rx="9.5" fill="#2E7D32"/><text x="45" y="12.95" text-anchor="middle" textLength="72" lengthAdjust="spacing" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="9.5" font-weight="700">RECOMMENDED</text></svg></b>'; }
+function iosSteps(){ return '<ol><li>Open a new browser window on your phone (Safari or Chrome) and go to <b>SandBandit.com</b> (not by clicking an email link)</li><li>Tap the Share button ' + SHARE_ICON + ' in your browser, then <b>Add to Home Screen</b>, then <b>Add</b></li><li>Open <b>SandBandit</b> from your Home Screen</li></ol>'; }
 const IOS_BANNER_KEY = 'sbIosInstallDismissed';
 function updateIosInstall(){
   const el = document.getElementById('iosInstall'); if(!el) return;
   let gone = false; try { gone = !!localStorage.getItem(IOS_BANNER_KEY); } catch(e){}
   if(!isIosDevice() || isStandaloneApp() || gone){ el.style.display = 'none'; return; }
-  el.innerHTML = '<button type="button" class="ios-x" id="iosInstallX" aria-label="Dismiss">\u2715</button><b class="t"><img class="ios-ico" alt="" src="' + ((document.querySelector('link[rel=apple-touch-icon]')||{}).href||'sandbandit-logo.png') + '"><span>SandBandit Mobile App. Easy access and alerts!</span></b>' + iosSteps();
+  el.innerHTML = '<button type="button" class="ios-x" id="iosInstallX" aria-label="Dismiss">\u2715</button>' + iosHead() + iosSteps();
   el.style.display = 'block';
   document.getElementById('iosInstallX').addEventListener('click', ()=>{ try { localStorage.setItem(IOS_BANNER_KEY, '1'); } catch(e){} el.style.display = 'none'; });
 }
@@ -2526,7 +2533,7 @@ function updateAlertsPrompt(){
   const el = document.getElementById('alertsPrompt'); if(!el) return;
   const id = getSavedIdentity(); const signed = !!(id && id.name);
   if(isIosDevice() && !isStandaloneApp()){
-    el.innerHTML = '<b>\ud83d\udd14 Get Alerts \u2014 RECOMMENDED</b>To get alerts on iPhone, first add SandBandit to your Home Screen:' + iosSteps();
+    el.innerHTML = iosHead() + iosSteps();
     el.style.display = 'block'; return;
   }
   if(typeof Notification === 'undefined'){ el.style.display = 'none'; return; }
