@@ -846,7 +846,7 @@ button.stat{min-height:116px!important}
 .statwrap.stuck button.stat b{font-size:14.5px!important;line-height:1.15!important}
 .statwrap.stuck button.stat span{font-size:10.5px!important;margin-top:0!important}
 .panelwrap{max-width:900px;margin:0 auto;padding:0 16px}
-#statPanel,#formatSec,#seasonSec{scroll-margin-top:calc(var(--tbh,52px) + var(--sbh,60px) + 10px)}
+#divSec,#purseSec,#playersSec,#formatSec,#seasonSec{scroll-margin-top:calc(var(--tbh,52px) + var(--sbh,60px) + 10px)}
 #banterPanel,.bscope{scroll-margin-top:calc(var(--tbh,52px) + 6px)}
 @media (max-width:640px){
   .statwrap{padding:0 10px!important}
@@ -925,6 +925,42 @@ button.stat[aria-expanded="true"] .cue,button.stat[aria-expanded="true"] .cue *{
 @media (max-width:380px){.gl.gl2{gap:0 10px}.gl.gl2 div{font-size:12px;gap:5px}.gl.gl2 .h{font-size:11.5px;min-width:2.4em}}
 @media (max-width:640px){.gl.gl2 div{gap:0}}
 .gl.gl2 .n{margin-right:10px}
+
+/* Group labels replace the divider between the two matches */
+#seasonSec .fl-r.mr .sep{display:flex!important;flex-direction:column;align-items:center;justify-content:center;width:auto;height:auto;margin:0;background:none!important;line-height:1.05;text-align:center;color:#8A6A14}
+#seasonSec .fl-r.mr .sep i{font:800 7px/1 Inter,sans-serif;font-style:normal;letter-spacing:.01em;text-transform:uppercase}
+#seasonSec .fl-r.mr .sep b{font:800 13px/1.1 Inter,sans-serif}
+@media (max-width:760px){
+  #seasonSec .fl-r.mr{position:relative;grid-template-columns:minmax(0,1fr)!important;padding:6px 2px 6px 42px!important;gap:1px!important}
+  #seasonSec .fl-r.mr .sep{position:absolute;left:3px;top:0;bottom:0;width:40px}
+  #seasonSec .fl-r.byefs{padding-left:2px!important}
+}
+@media (max-width:380px){#seasonSec .fl-r.mr{padding-left:38px!important}#seasonSec .fl-r.mr .sep{left:1px;width:36px}#seasonSec .fl-r.mr .sep i{font-size:6.5px}}
+@media (min-width:761px){
+  #seasonSec .fl-r.mr,#seasonSec .fl-r.byefs{padding-left:2px!important;padding-right:2px!important}
+  #seasonSec .fl-r.mr{grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr)!important;gap:8px!important}
+  #seasonSec .fl-r.mr .sep{flex-direction:row;gap:4px}
+  #seasonSec .fl-r.mr .sep i{font-size:10.5px;letter-spacing:.08em}
+  #seasonSec .fl-r.mr .sep b{font-size:12px}
+}
+@media (max-width:400px){#seasonSec .byelabel b{font-size:11.5px!important;white-space:nowrap}}
+
+/* Group 9 (bye) row mirrors the other groups */
+#seasonSec .fl-r.byem .ml .bchip{background:none!important;border:0!important;box-shadow:none!important;padding:0 2px!important;margin:0!important;font:inherit!important;color:inherit!important;width:auto!important;min-width:0!important;display:block!important;border-radius:4px!important;white-space:nowrap;overflow:hidden;cursor:pointer}
+#seasonSec .fl-r.byem .ml .bchip:first-child{text-align:right}
+#seasonSec .fl-r.byem .ml .bchip:last-child{text-align:left}
+#seasonSec .fl-r.byem .ml .bchip[aria-pressed="true"]{background:#F6E7B8!important}
+#seasonSec .fl-r.mr .sep em{font:800 7px/1 Inter,sans-serif;font-style:normal;letter-spacing:.01em;text-transform:uppercase;margin-top:2px;white-space:nowrap}
+@media (min-width:761px){#seasonSec .fl-r.mr .sep{flex-wrap:wrap;justify-content:center;align-content:center}#seasonSec .fl-r.mr .sep em{flex-basis:100%;text-align:center;font-size:10.5px;letter-spacing:.08em;margin-top:1px}}
+@media (max-width:380px){#seasonSec .fl-r.mr .sep em{font-size:6px}}
+
+/* league roster: A-Z, dot shows division */
+.rl-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin:0 0 8px;font-size:13px;color:var(--ink-soft)}
+.rl-leg span{display:inline-flex;align-items:center;gap:5px}
+.rl-leg .cd{width:11px;height:11px;border-radius:50%;display:inline-block}
+.gl.gl2.gl3{grid-template-rows:repeat(18,auto)}
+.gl.gl2.gl3 div{gap:8px}
+.gl.gl2.gl3 .cd{margin:0!important;width:11px!important;height:11px!important;flex:none}
 </style>
 </head>
 <body>
@@ -1099,35 +1135,19 @@ button.stat[aria-expanded="true"] .cue,button.stat[aria-expanded="true"] .cue *{
 <h2 class="fmt-head">2027 New Match Play Format</h2>
 <div class="statwrap">
 <div class="stats">
-  <button type="button" class="stat" data-s="players" aria-expanded="false" aria-controls="statPanel"><b>36<br>Players</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
-  <button type="button" class="stat" data-s="divisions" aria-expanded="false" aria-controls="statPanel"><b>4<br>Divisions</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
-  <button type="button" class="stat fmtbtn" data-s="format" aria-expanded="false" aria-controls="statPanel"><b>New<br>Format</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
-  <button type="button" class="stat" data-s="weeks" aria-expanded="false" aria-controls="statPanel"><b>Season<br>Schedule</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
-  <button type="button" class="stat" data-s="purse" aria-expanded="false" aria-controls="statPanel"><b>$9,000</b><span>Purse/Payouts</span><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
+  <button type="button" class="stat" data-s="divisions" aria-expanded="false"><b>4<br>Divisions</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
+  <button type="button" class="stat" data-s="weeks" aria-expanded="false"><b>Season<br>Schedule</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
+  <button type="button" class="stat fmtbtn" data-s="format" aria-expanded="false"><b>New<br>Format</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
+  <button type="button" class="stat" data-s="purse" aria-expanded="false"><b>$9,000</b><span>Purse/Payouts</span><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
+  <button type="button" class="stat" data-s="players" aria-expanded="false"><b>36<br>Players</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
 </div>
 </div>
-<div class="panelwrap"><div id="statPanel" class="spanel" role="region" aria-label="Details" hidden></div></div>
 
 <div class="wrap">
 
-<section id="seasonSec">
-  <div class="step"><span class="num">1</span><h2>Season Schedule</h2><span class="stamp st-in" aria-label="Sample pairings">Sample</span></div>
-  <p class="lead">Click on a date to view your $40 match each week. One player from each division has a bye every week, and plays in a $40 low net game vs. the other bye players.</p>
-  <div class="card">
-    <div class="cal"><button type="button" data-ev="prac1" aria-pressed="false" class="cell sq-prac" title="Apr 22: Practice Round, no payout" aria-label="Apr 22: Practice Round, no payout"><small>APR</small><b>22</b></button><button type="button" data-ev="prac2" aria-pressed="false" class="cell sq-prac" title="Apr 29: Practice Round, no payout" aria-label="Apr 29: Practice Round, no payout"><small>APR</small><b>29</b></button><button type="button" class="cell sq-blue" data-wk="1" aria-pressed="false" aria-label="Week 1, May 6: Divisional Match 1" title="Week 1, May 6: Divisional Match 1"><small>MAY</small><b>6</b></button><button type="button" class="cell sq-blue" data-wk="2" aria-pressed="false" aria-label="Week 2, May 13: Divisional Match 2" title="Week 2, May 13: Divisional Match 2"><small>MAY</small><b>13</b></button><button type="button" class="cell sq-blue" data-wk="3" aria-pressed="false" aria-label="Week 3, May 20: Divisional Match 3" title="Week 3, May 20: Divisional Match 3"><small>MAY</small><b>20</b></button><button type="button" class="cell sq-blue" data-wk="4" aria-pressed="false" aria-label="Week 4, May 27: Divisional Match 4" title="Week 4, May 27: Divisional Match 4"><small>MAY</small><b>27</b></button><button type="button" class="cell sq-blue" data-wk="5" aria-pressed="false" aria-label="Week 5, Jun 3: Divisional Match 5" title="Week 5, Jun 3: Divisional Match 5"><small>JUN</small><b>3</b></button><button type="button" class="cell sq-blue" data-wk="6" aria-pressed="false" aria-label="Week 6, Jun 10: Divisional Match 6" title="Week 6, Jun 10: Divisional Match 6"><small>JUN</small><b>10</b></button><button type="button" class="cell sq-blue" data-wk="7" aria-pressed="false" aria-label="Week 7, Jun 17: Divisional Match 7" title="Week 7, Jun 17: Divisional Match 7"><small>JUN</small><b>17</b></button><button type="button" class="cell sq-blue" data-wk="8" aria-pressed="false" aria-label="Week 8, Jun 24: Divisional Match 8" title="Week 8, Jun 24: Divisional Match 8"><small>JUN</small><b>24</b></button><button type="button" data-ev="lo1" aria-pressed="false" class="cell sq-red" title="Week 9, Jul 1: Open Low Net, $50" aria-label="Week 9, Jul 1: Open Low Net, $50"><small>JUL</small><b>1</b></button><button type="button" data-ev="lo2" aria-pressed="false" class="cell sq-red" title="Week 10, Jul 8: Open Low Net, $50" aria-label="Week 10, Jul 8: Open Low Net, $50"><small>JUL</small><b>8</b></button><button type="button" data-ev="off" aria-pressed="false" class="cell sq-off" title="Jul 15: Off, course closed" aria-label="Jul 15: Off, course closed"><small>JUL</small><b>15</b></button><button type="button" data-ev="lo3" aria-pressed="false" class="cell sq-red" title="Week 11, Jul 22: Open Low Net, $50" aria-label="Week 11, Jul 22: Open Low Net, $50"><small>JUL</small><b>22</b></button><button type="button" class="cell sq-blue" data-wk="9" aria-pressed="false" aria-label="Week 12, Jul 29: Divisional Match 9 and Division Winner Bonus" title="Week 12, Jul 29: Divisional Match 9 and Division Winner Bonus"><small>JUL</small><b>29</b></button><button type="button" data-ev="r1" aria-pressed="false" class="cell sq-yellow" title="Week 13, Aug 5: Championship play-in" aria-label="Week 13, Aug 5: Championship play-in"><small>AUG</small><b>5</b></button><button type="button" data-ev="r2" aria-pressed="false" class="cell sq-yellow" title="Week 14, Aug 12: Round of 32" aria-label="Week 14, Aug 12: Round of 32"><small>AUG</small><b>12</b></button><button type="button" data-ev="r3" aria-pressed="false" class="cell sq-yellow" title="Week 15, Aug 19: Sweet 16" aria-label="Week 15, Aug 19: Sweet 16"><small>AUG</small><b>19</b></button><button type="button" data-ev="r4" aria-pressed="false" class="cell sq-yellow" title="Week 16, Aug 26: Elite Eight" aria-label="Week 16, Aug 26: Elite Eight"><small>AUG</small><b>26</b></button><button type="button" data-ev="r5" aria-pressed="false" class="cell sq-yellow" title="Week 17, Sep 2: Final Four" aria-label="Week 17, Sep 2: Final Four"><small>SEP</small><b>2</b></button><button type="button" data-ev="r6" aria-pressed="false" class="cell sq-yellow" title="Week 18, Sep 9: Championship" aria-label="Week 18, Sep 9: Championship"><small>SEP</small><b>9</b></button><button type="button" data-ev="fin" aria-pressed="false" class="cell sq-red" title="Week 19, Sep 16: Season Finale Low Net" aria-label="Week 19, Sep 16: Season Finale Low Net"><small>SEP</small><b>16</b></button></div>
-    <div class="legend">
-      <span><i class="lg sq-prac"></i>Practice</span>
-      <span><i class="lg sq-blue"></i>Divisional MP</span>
-      <span><i class="lg sq-yellow"></i>MP Tourney</span>
-      <span><i class="lg sq-red"></i>Other</span>
-    </div>
-    <div id="weekPanel" class="wp" aria-live="polite"></div>
-  </div>
-</section>
-
 <section id="formatSec">
-  <div class="step"><span class="num">2</span><h2>Season Format</h2></div>
-  <div class="fmt-over"><h3>New Format in 2027&nbsp;- Weekly Match Play</h3><p>Players in 4 divisions compete head-to-head for $40 every Thursday for 9 weeks of round-robin qualifying. Division winners earn a bonus and a bye into the Championship Match Play Tournament. Open weeks feature Low Net competitions, and the season ends with a big money game. Divisions, Payouts, Schedule and Roster are in the links above.</p></div>
+  <div class="step"><span class="num">1</span><h2>New Format in 2027</h2></div>
+  <div class="fmt-over"><h3>Weekly head to head Match Play</h3><p>Players in 4 divisions compete head-to-head for $40 every Thursday for 9 weeks of round-robin qualifying. Division winners earn a bonus and a bye into the Championship Match Play Tournament. Open weeks feature Low Net competitions, and the season ends with a big money game. Divisions, Payouts, Schedule and Roster are in the links above.</p></div>
   <p class="lead">All the details, all the answers. Tap any line below for answers and details.</p>
   <div class="card fmtlist">
 <details class="fmt"><summary><span><b>What's the Cost?</b><small>League dues and the Stonewater package</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fb"><p>League dues are $250, and Stonewater's estimated season package cost is around $650 - $700 TBD.</p></div></details>
@@ -1148,6 +1168,40 @@ button.stat[aria-expanded="true"] .cue,button.stat[aria-expanded="true"] .cue *{
 <details class="fmt"><summary><span><b>Where the $9,000 Goes</b><small>Every dollar of the $9,000 goes back to the players</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fb"><p>36 players × $250 = $9,000, and every dollar will be paid back. $7,815 will go to match play and $1,185 to Low Net, so there will be two ways to get paid every week.</p><p style="margin:12px 0 0"><b>Match play money: $7,815</b></p><ul style="margin:6px 0 0;padding-left:20px"><li><b>Divisional match play: $5,760</b> (144 matches × $40)</li><li style="margin-top:4px"><b>Division winner bonus: $200</b> (4 winners × $50)</li><li style="margin-top:4px"><b>Match Play Championship Tournament: $1,855</b> (35 paid wins: $40 in the play-in and Round of 32, $50 Sweet 16, $75 Elite Eight, $100 Final Four, $155 Championship)</li></ul><p style="margin:12px 0 0"><b>Low Net money for players not in a match: $1,185</b></p><ul style="margin:6px 0 0;padding-left:20px"><li><b>Knocked-out players: $450</b> (weekly Low Net: $75 in the play-in and Sweet 16 weeks, $100 in the Elite Eight, Final Four and Championship weeks)</li><li style="margin-top:4px"><b>Bye group: $360</b> (9 weeks × $40)</li><li style="margin-top:4px"><b>Open weeks: $150</b> (Jul 1, Jul 8, Jul 22 × $50, all 36 players)</li><li style="margin-top:4px"><b>Season Finale: $225</b> (Sep 16: $100, $75 and $50 for the top three)</li></ul></div></details><details class="fmt"><summary><span><b>Weekly Payouts</b><small>Published on Sandbandit.com, paid by Venmo</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fb"><ul style="margin:0;padding-left:20px"><li>$250 dues will be Venmoed to <b>@MTGaspar</b>.</li><li style="margin-top:4px">Winners, dollars and points earned, and updated divisional standings, will be published on Sandbandit.com and paid by Venmo no later than Friday.</li></ul></div></details><details class="fmt"><summary><span><b>Golf Genius and Scoring</b><small>Golf Genius will keep the scores. You will keep each other honest.</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fb"><ul style="margin:0;padding-left:20px"><li><b>Set up in advance.</b> Golf Genius will be set up in advance with the weekly matches and foursomes. Scores kept there will be the official, final record.</li><li style="margin-top:4px"><b>Stableford side bets.</b> For anyone with a season-long Stableford bet, the competition will be tracked in Golf Genius. The league will manage only the scores and points earned, not the bets or the money.</li><li style="margin-top:4px"><b>Putt out if you're in on Stableford.</b> Conceding holes is customary in match play, but picking up on a hole that no longer matters can earn you more Stableford points than you deserve. Taking a bogey you never would have made is the classic example.</li><li style="margin-top:4px"><b>Self-police.</b> The league won't monitor every stroke. You and your foursome will hold each other accountable. If you're in a Stableford side bet, know that picking up in a match can affect the standings.</li></ul></div></details>
 <details class="fmt"><summary><span><b>If I Win It All, What Can I Take Home?</b><small>Champion up to $470. Runner-up and semifinalists will get paid too.</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fb"><p>Bracket money, plus the $50 division bonus for division winners. Regular-season match wins ($40 each) will be extra.</p><ul style="margin:8px 0 0;padding-left:20px"><li><b>Champion: $420 to $470.</b> $420 as a direct qualifier, $460 if you start in the play-in, $470 if you are a division winner.</li><li style="margin-top:4px"><b>Runner-up: $265 to $315.</b> $265 as a direct qualifier, $305 from the play-in, $315 as a division winner.</li><li style="margin-top:4px"><b>Semifinalists (3rd and 4th): $165 to $215.</b> $165 as a direct qualifier, $205 from the play-in, $215 as a division winner.</li></ul></div></details>
   </div>
+</section>
+
+<section id="divSec">
+  <div class="step"><span class="num">2</span><h2>4 Divisions</h2><span class="stamp st-in" aria-label="Sample divisions">Sample</span></div>
+  <p class="lead">9 Players Each - Grouped by GHIN Handicap</p>
+  <div class="card spbody" id="divBody"></div>
+</section>
+
+<section id="seasonSec">
+  <div class="step"><span class="num">3</span><h2>Season Schedule</h2><span class="stamp st-in" aria-label="Sample pairings">Sample</span></div>
+  <p class="lead">Click on a date to view your $40 match each week. One player from each division has a bye every week, and plays in a $40 low net game vs. the other bye players.</p>
+  <div class="card">
+    <div class="cal"><button type="button" data-ev="prac1" aria-pressed="false" class="cell sq-prac" title="Apr 22: Practice Round, no payout" aria-label="Apr 22: Practice Round, no payout"><small>APR</small><b>22</b></button><button type="button" data-ev="prac2" aria-pressed="false" class="cell sq-prac" title="Apr 29: Practice Round, no payout" aria-label="Apr 29: Practice Round, no payout"><small>APR</small><b>29</b></button><button type="button" class="cell sq-blue" data-wk="1" aria-pressed="false" aria-label="Week 1, May 6: Divisional Match 1" title="Week 1, May 6: Divisional Match 1"><small>MAY</small><b>6</b></button><button type="button" class="cell sq-blue" data-wk="2" aria-pressed="false" aria-label="Week 2, May 13: Divisional Match 2" title="Week 2, May 13: Divisional Match 2"><small>MAY</small><b>13</b></button><button type="button" class="cell sq-blue" data-wk="3" aria-pressed="false" aria-label="Week 3, May 20: Divisional Match 3" title="Week 3, May 20: Divisional Match 3"><small>MAY</small><b>20</b></button><button type="button" class="cell sq-blue" data-wk="4" aria-pressed="false" aria-label="Week 4, May 27: Divisional Match 4" title="Week 4, May 27: Divisional Match 4"><small>MAY</small><b>27</b></button><button type="button" class="cell sq-blue" data-wk="5" aria-pressed="false" aria-label="Week 5, Jun 3: Divisional Match 5" title="Week 5, Jun 3: Divisional Match 5"><small>JUN</small><b>3</b></button><button type="button" class="cell sq-blue" data-wk="6" aria-pressed="false" aria-label="Week 6, Jun 10: Divisional Match 6" title="Week 6, Jun 10: Divisional Match 6"><small>JUN</small><b>10</b></button><button type="button" class="cell sq-blue" data-wk="7" aria-pressed="false" aria-label="Week 7, Jun 17: Divisional Match 7" title="Week 7, Jun 17: Divisional Match 7"><small>JUN</small><b>17</b></button><button type="button" class="cell sq-blue" data-wk="8" aria-pressed="false" aria-label="Week 8, Jun 24: Divisional Match 8" title="Week 8, Jun 24: Divisional Match 8"><small>JUN</small><b>24</b></button><button type="button" data-ev="lo1" aria-pressed="false" class="cell sq-red" title="Week 9, Jul 1: Open Low Net, $50" aria-label="Week 9, Jul 1: Open Low Net, $50"><small>JUL</small><b>1</b></button><button type="button" data-ev="lo2" aria-pressed="false" class="cell sq-red" title="Week 10, Jul 8: Open Low Net, $50" aria-label="Week 10, Jul 8: Open Low Net, $50"><small>JUL</small><b>8</b></button><button type="button" data-ev="off" aria-pressed="false" class="cell sq-off" title="Jul 15: Off, course closed" aria-label="Jul 15: Off, course closed"><small>JUL</small><b>15</b></button><button type="button" data-ev="lo3" aria-pressed="false" class="cell sq-red" title="Week 11, Jul 22: Open Low Net, $50" aria-label="Week 11, Jul 22: Open Low Net, $50"><small>JUL</small><b>22</b></button><button type="button" class="cell sq-blue" data-wk="9" aria-pressed="false" aria-label="Week 12, Jul 29: Divisional Match 9 and Division Winner Bonus" title="Week 12, Jul 29: Divisional Match 9 and Division Winner Bonus"><small>JUL</small><b>29</b></button><button type="button" data-ev="r1" aria-pressed="false" class="cell sq-yellow" title="Week 13, Aug 5: Championship play-in" aria-label="Week 13, Aug 5: Championship play-in"><small>AUG</small><b>5</b></button><button type="button" data-ev="r2" aria-pressed="false" class="cell sq-yellow" title="Week 14, Aug 12: Round of 32" aria-label="Week 14, Aug 12: Round of 32"><small>AUG</small><b>12</b></button><button type="button" data-ev="r3" aria-pressed="false" class="cell sq-yellow" title="Week 15, Aug 19: Sweet 16" aria-label="Week 15, Aug 19: Sweet 16"><small>AUG</small><b>19</b></button><button type="button" data-ev="r4" aria-pressed="false" class="cell sq-yellow" title="Week 16, Aug 26: Elite Eight" aria-label="Week 16, Aug 26: Elite Eight"><small>AUG</small><b>26</b></button><button type="button" data-ev="r5" aria-pressed="false" class="cell sq-yellow" title="Week 17, Sep 2: Final Four" aria-label="Week 17, Sep 2: Final Four"><small>SEP</small><b>2</b></button><button type="button" data-ev="r6" aria-pressed="false" class="cell sq-yellow" title="Week 18, Sep 9: Championship" aria-label="Week 18, Sep 9: Championship"><small>SEP</small><b>9</b></button><button type="button" data-ev="fin" aria-pressed="false" class="cell sq-red" title="Week 19, Sep 16: Season Finale Low Net" aria-label="Week 19, Sep 16: Season Finale Low Net"><small>SEP</small><b>16</b></button></div>
+    <div class="legend">
+      <span><i class="lg sq-prac"></i>Practice</span>
+      <span><i class="lg sq-blue"></i>Divisional MP</span>
+      <span><i class="lg sq-yellow"></i>MP Tourney</span>
+      <span><i class="lg sq-red"></i>Other</span>
+    </div>
+    <div id="weekPanel" class="wp" aria-live="polite"></div>
+  </div>
+</section>
+
+
+
+<section id="purseSec">
+  <div class="step"><span class="num">4</span><h2>$9,000 Purse/Payouts</h2></div>
+  <div class="card spbody" id="purseBody"></div>
+</section>
+
+<section id="playersSec">
+  <div class="step"><span class="num">5</span><h2>League Roster</h2><span class="stamp st-in" aria-label="Sample roster">Sample</span></div>
+  <p class="lead">36 Players A-Z, with GHIN Handicaps</p>
+  <div class="card spbody" id="plBody"></div>
 </section>
 <footer>Standings and brackets run on Golf Genius. Payouts by Venmo.</footer>
 </div>
@@ -1290,11 +1344,13 @@ function renderWeek(){
   var w=st.wk,sch=SCHED[w-1][0],k=(w-1)%3,n=0;
   var h='<div class="wpt">'+DATES[w-1]+' &middot; Divisional Play</div><p class="paynote"><b>Win $40 &middot; 1 pt</b><b>Tie $20 each &middot; 0.5 pt</b><b>Loss $0 &middot; 0 pts</b></p><div class="dlg2">'+DN.map(function(n,i){return '<span>'+dot(i)+n+'</span>'}).join('')+'</div><div class="fl">';
   PAIRING[k].forEach(function(pr){
-    for(var i=0;i<4;i++){n++;h+='<div class="fl-r mr"><span class="flab"><i>Foursome</i><b>'+n+'</b></span><span class="fn">'+n+'</span>'+mline(pr[0],sch[i])+'<span class="sep"></span>'+mline(pr[1],sch[i])+'</div>'}
+    for(var i=0;i<4;i++){n++;h+='<div class="fl-r mr"><span class="fn">'+n+'</span>'+mline(pr[0],sch[i])+'<span class="sep"><i>Group</i><b>'+n+'</b></span>'+mline(pr[1],sch[i])+'</div>'}
   });
   var by=byesOf(w);
   function chip(p,left){var nm='<span class="nm">'+short(p.name)+'</span>';return '<button type="button" class="bchip'+(left?' bl':' br')+'" data-b="'+p.name+'" title="'+p.name+' ('+DN[p.d]+', '+f1(p.h)+')" aria-pressed="'+(st.bye===p.name)+'">'+(left?nm+dot(p.d):dot(p.d)+nm)+'</button>'}
-  n++;h+='<div class="fl-r byefs"><span class="flab"><i>Foursome</i><b>'+n+'</b></span><span class="fn">'+n+'</span><div class="byeblk"><div class="byelabel"><b><span class="n9m">'+n+'. </span>Bye Match: Low Net, $40 to the winner</b></div><div class="byegrid">'+by.map(function(p){return chip(p,0)}).join('')+'</div></div></div>';
+  function bnm(p){return '<button type="button" class="bchip nm" data-b="'+p.name+'" title="'+p.name+' ('+DN[p.d]+', '+f1(p.h)+')" aria-pressed="'+(st.bye===p.name)+'">'+short(p.name)+'</button>'}
+  function bml(x,y){return '<span class="ml">'+bnm(x)+dot(x.d)+'<u></u>'+dot(y.d)+bnm(y)+'</span>'}
+  n++;h+='<div class="fl-r mr byem"><span class="fn">'+n+'</span>'+bml(by[0],by[1])+'<span class="sep"><i>Group</i><b>'+n+'</b><em>Bye Match</em></span>'+bml(by[2],by[3])+'</div>';
   var sel=by.filter(function(p){return p.name===st.bye})[0];
   if(sel){var oth=by.filter(function(p){return p!==sel}).map(function(p){return dot(p.d)+short(p.name)}).join(', ');h+='<p class="bnote"><b>'+dot(sel.d)+short(sel.name)+'</b> is on a bye and plays with '+oth+'.</p>'}
   if(w===9)h+='<p class="bnote"><b>Division winners earn a $50 bonus</b> and seeds 1\u20134 in the Match Play Championship Tournament.</p>';
@@ -1314,7 +1370,7 @@ document.addEventListener('click',function(e){
 });
 renderDivs();renderWeek();
 (function(){
-var panel=document.getElementById('statPanel'),cur=null;
+var cur=null;
 var WK=[
 [1,"May 6","Divisional Match 1","16 matches · $40 per win · Bye Low Net $40","$680","d"],[2,"May 13","Divisional Match 2","16 matches · $40 per win · Bye Low Net $40","$680","d"],
 [3,"May 20","Divisional Match 3","16 matches · $40 per win · Bye Low Net $40","$680","d"],[4,"May 27","Divisional Match 4","16 matches · $40 per win · Bye Low Net $40","$680","d"],
@@ -1333,10 +1389,11 @@ function head(t){return '<div class="sphead"><h3>'+t+'</h3></div>'+DISC}
 function build(k){
   var h='';
   if(k==='players'){
-    h=head('36 Players and GHIN Handicaps');
-    var i=0;DIV.forEach(function(d,di){h+='<div class="dlg dsec"><span class="dh c'+di+'">'+DN[di]+' Division</span></div><div class="gl gl2">';d.forEach(function(p){i++;h+='<div><span class="n">'+i+'</span><span>'+short(p.name)+'</span><span class="h">'+f1(p.h)+'</span></div>'});h+='</div>'});
+    h='<div class="dlg rl-leg">'+DN.map(function(n,i){return '<span><i class="cd c'+i+'"></i>'+n+'</span>'}).join('')+'</div><div class="gl gl2 gl3">';
+    DIV.reduce(function(x,d){return x.concat(d)},[]).sort(function(x,y){return last(x.name).localeCompare(last(y.name))||x.name.localeCompare(y.name)}).forEach(function(p){h+='<div><i class="cd c'+p.d+'" title="'+DN[p.d]+'"></i><span>'+short(p.name)+'</span><span class="h">'+f1(p.h)+'</span></div>'});
+    h+='</div>';
   } else if(k==='divisions'){
-    h=head('4 Divisions - 9 Players Each - Grouped by GHIN Handicap');
+    h='';
     h+='<div class="dcols">';
     DIV.forEach(function(d,i){
       h+='<div class="dcol"><h4 class="dh c'+i+'">'+DN[i]+' Division</h4><small>'+rng(d)+' hcp</small>';
@@ -1364,23 +1421,24 @@ function build(k){
   }
   return h;
 }
-var sec=document.getElementById('seasonSec'),mk=document.createComment('season');sec.parentNode.insertBefore(mk,sec);
-var fsec=document.getElementById('formatSec'),fmk=document.createComment('format');fsec.parentNode.insertBefore(fmk,fsec);
-function openP(k,btn){
-  cur=k;
-  if(sec.parentNode===panel)mk.parentNode.insertBefore(sec,mk.nextSibling);
-  if(fsec.parentNode===panel)fmk.parentNode.insertBefore(fsec,fmk.nextSibling);
-  panel.innerHTML=(k==='format'?'':build(k));panel.hidden=false;
-  if(k==='weeks')panel.appendChild(sec);
-  if(k==='format')panel.appendChild(fsec);
-  document.querySelectorAll('button.stat').forEach(function(b){b.setAttribute('aria-expanded',String(b.dataset.s===k))});
-}
+var NOTE='<p class="disc"><span>Players and handicaps are based on 2026. Final roster and divisions TBD in spring.</span></p>';
+document.getElementById('divBody').innerHTML=NOTE+build('divisions');
+document.getElementById('purseBody').innerHTML=build('purse');
+document.getElementById('plBody').innerHTML=NOTE+build('players');
+var ORDER=['format','divisions','weeks','purse','players'],IDS={divisions:'divSec',weeks:'seasonSec',format:'formatSec',purse:'purseSec',players:'playersSec'};
+function goTo(k){var el=document.getElementById(IDS[k]);if(!el)return;var off=(window.__stickyOff||110)+8,sw=document.querySelector('.statwrap'),sbd=(sw&&!sw.classList.contains('stuck'))?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sbd'))||0):0;window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-off-sbd,behavior:'smooth'})}
+var spyT=false;
+function spy(){spyT=false;var off=(window.__stickyOff||110)+40,act='format';
+  ORDER.forEach(function(k){var el=document.getElementById(IDS[k]);if(el&&el.getBoundingClientRect().top<=off)act=k});
+  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)act='players';
+  if(act!==cur){cur=act;document.querySelectorAll('button.stat').forEach(function(b){b.setAttribute('aria-expanded',String(b.dataset.s===act))})}}
+window.addEventListener('scroll',function(){if(!spyT){spyT=true;requestAnimationFrame(spy)}},{passive:true});
+window.addEventListener('resize',spy);setTimeout(spy,400);
 document.addEventListener('click',function(e){
   var t=e.target.closest('button');
-  if(t&&t.classList.contains('stat')){if(cur!==t.dataset.s)openP(t.dataset.s,t);setTimeout(function(){window.revealPanel&&window.revealPanel()},30);return}
+  if(t&&t.classList.contains('stat')){goTo(t.dataset.s);return}
   if(t&&t.classList.contains('goWk')){st.wk=+t.dataset.wk;st.bye=null;renderWeek();return}
 });
-openP('format');
 })();
 })();
 </script>
@@ -1391,7 +1449,7 @@ openP('format');
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 const ADMIN_PIN = "9512";
-const EXPORT_DATE = "2026-12-27T17:00:00.000Z";
+const EXPORT_DATE = "2026-12-28T21:40:00.000Z";
 let isAdmin = false, pinRevealed = false;
 /* ============ ADMIN (same hidden unlock as the match play page) ============ */
 function setAdminUI(){
@@ -2760,8 +2818,7 @@ setInterval(updateSeasonTicker, 1000);
   hl.addEventListener('click',function(e){
     var b=e.target.closest('[data-hm]');if(!b)return;var k=b.dataset.hm;set(false);
     var s=document.querySelector('button.stat[data-s="'+k+'"]');
-    if(s&&s.getAttribute('aria-expanded')!=='true')s.click();
-    setTimeout(function(){window.revealPanel&&window.revealPanel()},30);
+    if(s)s.click();
   });
 })();
 
