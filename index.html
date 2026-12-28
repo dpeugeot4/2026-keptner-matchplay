@@ -150,7 +150,7 @@ button.cell:focus-visible,.div:focus-visible,.prow:focus-visible,.bchip:focus-vi
 .statwrap{position:relative;max-width:900px;margin:-22px auto 0;padding:0 16px;z-index:5}
 .stats{margin:0!important;padding:0!important;max-width:none!important}
 button.stat{appearance:none;font:inherit;color:inherit;cursor:pointer;width:100%;border:1px solid var(--card-border);border-bottom:3px solid var(--gold);transition:transform .12s,box-shadow .12s}
-button.stat:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(30,58,43,.16)}
+@media (hover:hover) and (pointer:fine){button.stat:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(30,58,43,.16)}}
 button.stat:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button.stat[aria-expanded="true"]{background:var(--paper);border-color:var(--gold)}
 button.stat span{display:block}
@@ -292,8 +292,10 @@ table.nmw tr.off td{color:var(--ink-soft)}table.nmw tr.tot td{font-weight:700;bo
 @media (max-width:480px){table.nmw{font-size:12.5px}table.nmw td,table.nmw th{padding:6px 3px}}
 .hero .tag{margin:8px auto 0;text-align:center;max-width:none;font-family:'Fraunces',serif;font-style:italic;font-size:clamp(16px,3.6vw,22px);color:var(--gold-light,#E7C873)}
 button.stat *{cursor:pointer}
+@media (hover:hover) and (pointer:fine){
 button.stat:hover:not([aria-expanded="true"]){background:#F3E6BC;border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 10px 22px rgba(30,58,43,.22)}
 button.stat:hover .cue{color:var(--gold-dark,#8A6A14);text-decoration:underline}
+}
 
 .cal{grid-template-columns:repeat(10,minmax(0,34px))!important;justify-content:center;gap:4px!important}
 .cell{width:100%!important;height:34px!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;overflow:hidden;border-radius:5px!important}
@@ -1041,7 +1043,7 @@ button.stat[aria-expanded="true"] .cue,button.stat[aria-expanded="true"] .cue *{
 <div class="stats">
   <button type="button" class="stat" data-s="players" aria-expanded="false" aria-controls="statPanel"><b>36<br>Players</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
   <button type="button" class="stat" data-s="divisions" aria-expanded="false" aria-controls="statPanel"><b>4<br>Divisions</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
-  <button type="button" class="stat fmtbtn" data-go="formatSec"><b>New<br>Format</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
+  <button type="button" class="stat fmtbtn" data-s="format" aria-expanded="false" aria-controls="statPanel"><b>New<br>Format</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
   <button type="button" class="stat" data-s="weeks" aria-expanded="false" aria-controls="statPanel"><b>Season<br>Schedule</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
   <button type="button" class="stat" data-s="purse" aria-expanded="false" aria-controls="statPanel"><b>$9,000</b><span>Purse</span><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
 </div>
@@ -1308,19 +1310,22 @@ function build(k){
   return h;
 }
 var sec=document.getElementById('seasonSec'),mk=document.createComment('season');sec.parentNode.insertBefore(mk,sec);
+var fsec=document.getElementById('formatSec'),fmk=document.createComment('format');fsec.parentNode.insertBefore(fmk,fsec);
 function openP(k,btn){
   cur=k;
   if(sec.parentNode===panel)mk.parentNode.insertBefore(sec,mk.nextSibling);
-  panel.innerHTML=build(k);panel.hidden=false;
+  if(fsec.parentNode===panel)fmk.parentNode.insertBefore(fsec,fmk.nextSibling);
+  panel.innerHTML=(k==='format'?'':build(k));panel.hidden=false;
   if(k==='weeks')panel.appendChild(sec);
+  if(k==='format')panel.appendChild(fsec);
   document.querySelectorAll('button.stat').forEach(function(b){b.setAttribute('aria-expanded',String(b.dataset.s===k))});
 }
 document.addEventListener('click',function(e){
   var t=e.target.closest('button');
-  if(t&&t.classList.contains('stat')){if(t.dataset.go){var g=document.getElementById(t.dataset.go);if(g)g.scrollIntoView({behavior:'smooth',block:'start'});return}if(cur!==t.dataset.s)openP(t.dataset.s,t);setTimeout(function(){window.revealPanel&&window.revealPanel()},30);return}
+  if(t&&t.classList.contains('stat')){if(cur!==t.dataset.s)openP(t.dataset.s,t);setTimeout(function(){window.revealPanel&&window.revealPanel()},30);return}
   if(t&&t.classList.contains('goWk')){st.wk=+t.dataset.wk;st.bye=null;renderWeek();return}
 });
-openP('divisions');
+openP('format');
 })();
 })();
 </script>
@@ -2682,7 +2687,6 @@ setInterval(updateSeasonTicker, 1000);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
   hl.addEventListener('click',function(e){
     var b=e.target.closest('[data-hm]');if(!b)return;var k=b.dataset.hm;set(false);
-    if(k==='format'){document.getElementById('formatSec').scrollIntoView({behavior:'smooth',block:'start'});return}
     var s=document.querySelector('button.stat[data-s="'+k+'"]');
     if(s&&s.getAttribute('aria-expanded')!=='true')s.click();
     setTimeout(function(){window.revealPanel&&window.revealPanel()},30);
