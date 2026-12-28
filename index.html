@@ -589,6 +589,35 @@ body:not(.is-admin) .side,body:not(.is-admin) .slot{pointer-events:none;cursor:d
 
   .banter-pin-overlay{position:fixed;inset:0;background:rgba(20,36,27,0.72);z-index:210;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto;}
   .banter-pin-overlay.open{display:flex;}
+  /* ---- 2027 RSVP ---- */
+  .rsvp{max-width:760px;margin:14px auto 0;padding:0 14px;box-sizing:border-box;}
+  .rsvp-in{background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:16px;box-shadow:var(--shadow);}
+  .rsvp-k{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A6A12;text-align:center;}
+  .rsvp-q{font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:700;color:var(--green-dark);margin:6px 0 14px;text-align:center;}
+  .rsvp-btns{display:flex;gap:10px;}
+  .rsvp-btn{flex:1;font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:15px;letter-spacing:.05em;text-transform:uppercase;padding:14px 10px;border-radius:999px;cursor:pointer;border:2px solid var(--green-dark);}
+  .rsvp-btn.yes{background:#2E7D32;border-color:#2E7D32;color:#fff;}
+  .rsvp-btn.no{background:#C0392B;border-color:#C0392B;color:#fff;}
+  .rsvp-btn:disabled{opacity:.6;cursor:default;}
+  .rsvp-ans{text-align:center;font-size:15px;color:var(--ink);font-family:'Inter',sans-serif;}
+  .rsvp-ans b.in{color:#2E7D32;} .rsvp-ans b.out{color:var(--ink-soft);}
+  .rsvp-link{background:none;border:none;padding:0;margin-left:8px;color:#1a4fd8;font:600 13px 'Inter',sans-serif;cursor:pointer;text-decoration:underline;}
+  .rsvp-count{margin-top:12px;padding:10px 0 0;border:0;border-top:1px solid var(--card-border);background:none;width:100%;text-align:left;font:600 14px 'Inter',sans-serif;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;}
+  .fmt-head + .statwrap{margin-top:0!important;}
+  .rsvp{margin-top:16px;}
+  .fmt-head{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:700;color:var(--green-dark);text-align:center;margin:20px 14px 12px;}
+  .rsvp-cost{text-align:center;font:600 13px 'Inter',sans-serif;color:var(--ink);margin-top:6px;line-height:1.35;}
+  .rsvp-right{display:flex;align-items:center;gap:8px;}
+  .rsvp-vr{font:700 13px 'Inter',sans-serif;color:#1a4fd8;}
+  .rsvp-caret{flex:none;width:28px;height:28px;border-radius:50%;background:#14213D;color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .2s;}
+  .rsvp-count[aria-expanded=true] .rsvp-caret{transform:rotate(180deg);}
+  .rsvp-list{margin:10px 0 0;padding:0;list-style:none;columns:2;column-gap:18px;font:14px 'Inter',sans-serif;color:var(--ink);}
+  .rsvp-list li{padding:3px 0;break-inside:avoid;}
+  .rsvp-list li::before{content:'\2713';color:#2E7D32;font-weight:800;margin-right:6px;}
+  .rr-h{text-align:left;font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;margin:10px 0 4px;color:var(--green-dark);}
+  .rr-row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #eee;font-size:13px;}
+  .rr-row i{font-style:normal;color:#777;font-size:12px;}
+
   /* ---- League email popup ---- */
   .em-modal{max-width:420px;}
   .em-label{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--green-dark);text-transform:uppercase;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:baseline;}
@@ -855,7 +884,9 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
       <div class="banter-admin-tools" id="banterAdminTools" style="display:none;">
         <button type="button" id="banterResetPinBtn" class="banter-switch-link">Reset a player's PIN</button>
         <button type="button" id="banterReadLogBtn" class="banter-switch-link" style="margin-left:12px;">Who has read updates</button>
+        <button type="button" id="banterRsvpLogBtn" class="banter-switch-link" style="margin-left:12px;">2027 RSVP list</button>
         <div class="rl-box" id="readLogBox" style="display:none;"></div>
+        <div class="rl-box" id="rsvpLogBox" style="display:none;"></div>
       </div>
       <div class="alerts-prompt" id="alertsPrompt" style="display:none;"></div>
       <div class="banter-composer">
@@ -982,6 +1013,14 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
 </header>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1 1"/></feComponentTransfer></filter></svg>
+<section class="rsvp" id="rsvpCard"><div class="rsvp-in">
+  <div class="rsvp-k">RSVP Deadline February 1st 2027</div>
+  <div class="rsvp-q">Are you in?</div>
+  <div id="rsvpBody"></div>
+  <button type="button" class="rsvp-count" id="rsvpToggle" aria-expanded="false"><span id="rsvpCount">&nbsp;</span><span class="rsvp-right" id="rsvpRight"><span class="rsvp-vr">View roster</span><span class="rsvp-caret" id="rsvpCaret"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></span></button>
+  <ul class="rsvp-list" id="rsvpList" style="display:none;"></ul>
+</div></section>
+<h2 class="fmt-head">2027 New Match Play Format</h2>
 <div class="statwrap">
 <div class="stats">
   <button type="button" class="stat" data-s="players" aria-expanded="false" aria-controls="statPanel"><b>36<br>Players</b><i class="cue"><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
@@ -1015,6 +1054,7 @@ button.stat[aria-expanded="true"]:hover{background:#F3E6BC!important}
   <div class="step"><span class="num">2</span><h2>Season Format</h2></div>
   <p class="lead">All the details, all the answers. Tap any line to open it.</p>
   <div class="card fmtlist">
+<details class="fmt"><summary><span><b>What's the Cost?</b><small>League dues and the Stonewater package</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fb"><p>League dues are $250, and Stonewater's estimated season package cost is $700. TBD.</p></div></details>
 <details class="fmt"><summary><span><b>More Players Get Paid</b><small>In 2026, five players took 35% of the money. Not anymore.</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fb"><p>In 2026, five players took 35% of the payouts. Ten percent of golfers won 40% of the pin money while half the field won nothing there, and season Stableford paid just 10% of players.</p><p style="margin:10px 0 0">In 2027, you will play a $40 match every Thursday against someone at your level. That will be about a 50% chance to get paid every week.</p><ul style="margin:10px 0 0;padding-left:20px"><li>Most of the purse will go to weekly match play instead of skins, pins and season Stableford, so far more players will get paid.</li><li style="margin-top:4px">Division winners will earn a bonus, and Low Net will pay when you're not in a match.</li><li style="margin-top:4px">Side games are still fine. Stableford can be tracked in Golf Genius, and cash pin games will be allowed, but the league won't run or pay them.</li></ul></div></details><details class="fmt"><summary><span><b>Four Divisions, Even Matchups</b><small>Compete with guys at your level to win money and your Division</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fb"><p>36 players will be ranked by GHIN handicap and split into four divisions of nine: <b>Grinders</b> (lowest handicaps), <b>Mudders</b>, <b>Gamblers</b> and <b>Baggers</b> (highest handicaps).</p><ul style="margin:8px 0 0;padding-left:20px"><li>In the $40 match play qualifying rounds, you will play against guys in your division. Grinders will play Grinders and Baggers will play Baggers, so matches will be closer and one big week of strokes won't decide a title.</li><li style="margin-top:4px">Every division will produce a division winner, who will earn a $50 bonus and a top-four seed in the Match Play Championship Tournament.</li></ul></div></details><details class="fmt"><summary><span><b>Will I Play With More Guys This Year?</b><small>Yes: every foursome will mix two divisions</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fb"><p>Yes. You will play <b>against</b> guys in your division, but you will play <b>with</b> guys from across the league.</p><ul style="margin:8px 0 0;padding-left:20px"><li>Every foursome will have two matches, and they will come from two different divisions. You will share the round with two guys from another division every week.</li><li style="margin-top:4px">Bye week will be a mixer too: the four bye players will come from all four divisions.</li><li style="margin-top:4px">Over nine rounds, you will get to know guys from every division, not only the ones at your handicap.</li></ul></div></details>
 <details class="fmt"><summary><span><b>What If My Handicap Changes?</b><small>Hope it goes down, not up. Your division is locked for the season</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fb"><ul style="margin:0px 0 0;padding-left:20px"><li><b>Divisions are locked for the season.</b> Once the season starts, you will not move from one division to another.</li><li style="margin-top:4px"><b>Schedule and bye weeks.</b> Divisions have to stay the same so the round-robin and bye weeks work.</li><li style="margin-top:4px"><b>Division winners and seeds.</b> The Division bonus and bracket seeds are only fair if everyone finishes in the division they started in.</li></ul></div></details><details class="fmt"><summary><span><b>Every Thursday: Win Your Match, Win $40</b><small>Round-robin: 2 matches from different divisions per foursome, plus a Bye Match</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fb"><ul style="margin:0px 0 0;padding-left:20px"><li>Meaningful $40 matches every week, all counting toward divisional seeding.</li><li style="margin-top:4px">Round-robin: you will play each of the other eight players in your division once.</li><li style="margin-top:4px">Each week, one player per division will have a bye.</li><li style="margin-top:4px">The four bye players will form a foursome and play the Bye Match, Low Net for $40.</li></ul><p style="margin:12px 0 0"><b>How a match pays:</b></p><ul style="margin:6px 0 0;padding-left:20px"><li>Win: 1 pt, $40</li><li style="margin-top:4px">Tie: 0.5 pt, $20 each</li><li style="margin-top:4px">Loss: 0 pts, $0</li><li style="margin-top:4px">Your bye week: no match points, but you will play in the $40 Bye Match foursome (Low Net)</li></ul></div></details>
 <details class="fmt"><summary><span><b>Miss a Thursday? Have a Conflict?</b><small>Show up, or tell us early and we'll try to make it your bye week</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fb"><ul style="margin:0px 0 0;padding-left:20px"><li><b>Must be present to win.</b> Miss Thursday and you will forfeit the match, the $40 and the point to your opponent. If your opponent doesn't show, you will get the win, $40 and 1 point.</li><li style="margin-top:4px"><b>Tell us ahead of time and we'll try to make your conflict your bye week.</b> Every player will get one bye week, so we'll make a good-faith effort to line it up. There will be no guarantees, since it will depend on the other players. It's first come, first served, and you only get one shot because you only have one bye week.</li><li style="margin-top:4px"><b>During the regular season, there will be no reschedules.</b> You will have to play during Thursday league to win the $40 and earn points.</li><li style="margin-top:4px"><b>In the Match Play Championship Tournament,</b> you will be able to work with your opponent to reschedule within the bracket window.</li></ul></div></details>
@@ -1274,7 +1314,7 @@ openP('divisions');
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 const ADMIN_PIN = "9512";
-const EXPORT_DATE = "2026-12-18T17:00:00.000Z";
+const EXPORT_DATE = "2026-12-27T17:00:00.000Z";
 let isAdmin = false, pinRevealed = false;
 /* ============ ADMIN (same hidden unlock as the match play page) ============ */
 function setAdminUI(){
@@ -1372,6 +1412,8 @@ async function renderReadLog(){
   try { const qs = await banterDb.collection('banterPlayers').get(); qs.forEach(d => { players[d.id] = d.data() || {}; }); } catch(e){ box.innerHTML = 'Could not load the read log.'; return; }
   const sel = window.readLogSel && ups.some(d => d.id === window.readLogSel) ? window.readLogSel : ups[0].id;
   window.readLogSel = sel;
+  let visits = {}, visitsOk = true;
+  try { const vs = await banterDb.collection('emailVisits').where('e','==',sel).get(); vs.forEach(d => { const v = d.data() || {}; if(v.u) visits[v.u] = v; }); } catch(e){ visitsOk = false; }
   const readers = [], notYet = [];
   ROSTER_NAMES.forEach(n => {
     const pr = players[slugifyName(n)];
@@ -1383,7 +1425,12 @@ async function renderReadLog(){
    const opts = ups.map(d => `<option value="${d.id}" ${d.id===sel?'selected':''}>${escapeHtml(formatBanterTime(d.data().createdAt))} \u2014 ${escapeHtml(upSubject(d))}</option>`).join('');
    const selDoc = ups.find(d => d.id === sel);
    const selTeaser = selDoc && selDoc.data().emailTeaser ? `<div class="rl-sum" style="font-weight:500">Email teaser: ${escapeHtml(selDoc.data().emailTeaser)}</div>` : '';
-  box.innerHTML = `<select id="readLogSel">${opts}</select>${selTeaser}<div class="rl-sum">${readers.length} of ${ROSTER_NAMES.length} marked as read</div><div class="rl-cols"><div class="nr"><h4>NOT YET (${notYet.length})</h4><div>${notYet.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div><div class="rd"><h4>READ (${readers.length})</h4><div>${readers.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div></div><div style="font-size:11px;color:#5B564A;margin-top:8px;">Counts people who tapped Mark as read.</div><button type="button" class="rl-x" id="readLogClose">\u2715 Close</button>`;
+  const fmtT = v => { try{ const d = v.at && v.at.toDate ? v.at.toDate() : null; return d ? ' <i style="font-style:normal;color:#777;font-size:11px">' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}) + '</i>' : ''; }catch(e){ return ''; } };
+  const clicked = [], noClick = [];
+  ROSTER_NAMES.forEach(n => { const v = visits[slugifyName(n)]; if(v) clicked.push(escapeHtml(n) + fmtT(v)); else noClick.push(escapeHtml(n)); });
+  const emailBlock = !visitsOk ? '<div class="rl-sum" style="margin-top:10px">Email click data is not available yet.</div>'
+    : '<div class="rl-sum" style="margin-top:12px">' + clicked.length + ' of ' + ROSTER_NAMES.length + ' came to the site from the email</div><div class="rl-cols"><div class="nr"><h4>NO CLICK (' + noClick.length + ')</h4><div>' + (noClick.map(x => '<div>' + x + '</div>').join('') || '\u2014') + '</div></div><div class="rd"><h4>CLICKED (' + clicked.length + ')</h4><div>' + (clicked.map(x => '<div>' + x + '</div>').join('') || '\u2014') + '</div></div></div><div style="font-size:11px;color:#5B564A;margin-top:6px;">Clicks start counting with emails sent after this update. Older emails show none.</div>';
+  box.innerHTML = `<select id="readLogSel">${opts}</select>${selTeaser}<div class="rl-sum">${readers.length} of ${ROSTER_NAMES.length} marked as read</div><div class="rl-cols"><div class="nr"><h4>NOT YET (${notYet.length})</h4><div>${notYet.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div><div class="rd"><h4>READ (${readers.length})</h4><div>${readers.map(escapeHtml).map(x=>`<div>${x}</div>`).join('')||'\u2014'}</div></div></div>${emailBlock}<div style="font-size:11px;color:#5B564A;margin-top:8px;">Read counts people who tapped Mark as read.</div><button type="button" class="rl-x" id="readLogClose">\u2715 Close</button>`;
   document.getElementById('readLogClose').addEventListener('click', ()=>{ box.style.display = 'none'; });
   document.getElementById('readLogSel').addEventListener('change', e => { window.readLogSel = e.target.value; renderReadLog(); });
 }
@@ -2277,6 +2324,108 @@ function isIosDevice(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (
 function isStandaloneApp(){ return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
 // ---- One-time sign-in for readers (name + 4-digit PIN), same PIN as posting ----
 let signinCtx = null;
+
+// ---- 2027 RSVP ----
+const RSVP_COL = 'rsvp2027';
+let rsvpData = {}, rsvpListOpen = false;
+function rsvpMine(){ const i = getSavedIdentity(); return (i && i.name) ? rsvpData[slugifyName(i.name)] : null; }
+function renderRsvp(){
+  const body = document.getElementById('rsvpBody'); if(!body) return;
+  const mine = rsvpMine();
+  if(mine && mine.status){
+    body.innerHTML = '<div class="rsvp-ans">' + (mine.status === 'in' ? '<b class="in">\u2713 You\u2019re IN for 2027.</b> See you out there!' : '<b class="out">You\u2019re OUT for 2027.</b> Thanks for letting us know.') + '<button type="button" class="rsvp-link" id="rsvpChange">Change my answer</button></div>';
+    document.getElementById('rsvpChange').onclick = () => { body.innerHTML = rsvpButtons(); wireRsvpButtons(); };
+  } else { body.innerHTML = rsvpButtons(); wireRsvpButtons(); }
+  const ins = Object.values(rsvpData).filter(x => x && x.status === 'in').map(x => x.name).sort((a,b) => a.localeCompare(b));
+  document.getElementById('rsvpCount').textContent = ins.length + (ins.length === 1 ? ' player is in thus far' : ' players are in thus far');
+  const tg = document.getElementById('rsvpToggle'), ul = document.getElementById('rsvpList');
+  document.getElementById('rsvpRight').style.visibility = ins.length ? 'visible' : 'hidden';
+  tg.style.cursor = ins.length ? 'pointer' : 'default';
+  tg.setAttribute('aria-expanded', (rsvpListOpen && ins.length) ? 'true' : 'false');
+  ul.style.display = (rsvpListOpen && ins.length) ? '' : 'none';
+  ul.innerHTML = ins.map(n => '<li>' + escapeHtml(n) + '</li>').join('');
+}
+function rsvpButtons(){ return '<div class="rsvp-btns"><button type="button" class="rsvp-btn yes" data-r="in">I\u2019m In</button><button type="button" class="rsvp-btn no" data-r="out">I\u2019m Out</button></div>'; }
+function wireRsvpButtons(){
+  document.querySelectorAll('#rsvpBody .rsvp-btn').forEach(b => b.onclick = () => setRsvp(b.dataset.r));
+}
+function setRsvp(status){
+  requireSignin(async () => {
+    const me = getSavedIdentity();
+    if(!me || !banterDb){ toastMsg('Could not save. Try again.'); return; }
+    document.querySelectorAll('#rsvpBody .rsvp-btn').forEach(b => b.disabled = true);
+    try {
+      await banterDb.collection(RSVP_COL).doc(slugifyName(me.name)).set({ name: me.name, status: status, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      rsvpData[slugifyName(me.name)] = { name: me.name, status: status };
+      renderRsvp();
+      toastMsg(status === 'in' ? 'You\u2019re in!' : 'Got it. Thanks!');
+    } catch(e){ toastMsg('Could not save. Try again.'); renderRsvp(); }
+    if(typeof updateAlertsPrompt === 'function') try{ updateAlertsPrompt(); }catch(e){}
+  });
+}
+function initRsvp(){
+  renderRsvp();
+  document.getElementById('rsvpToggle').onclick = () => { if(!Object.values(rsvpData).some(x => x && x.status === 'in')) return; rsvpListOpen = !rsvpListOpen; renderRsvp(); };
+  if(!banterDb){ setTimeout(initRsvp2, 1200); return; }
+  initRsvp2();
+}
+let rsvpSubbed = false;
+function initRsvp2(){
+  if(rsvpSubbed) return;
+  if(!banterDb){ setTimeout(initRsvp2, 1500); return; }
+  rsvpSubbed = true;
+  banterDb.collection(RSVP_COL).onSnapshot(snap => {
+    rsvpData = {}; snap.forEach(d => { rsvpData[d.id] = d.data(); });
+    renderRsvp();
+    const lb = document.getElementById('rsvpLogBox'); if(lb && lb.style.display === 'block') renderRsvpReport();
+  }, () => {});
+}
+function rsvpDate(x){ try{ const d = x.updatedAt && x.updatedAt.toDate ? x.updatedAt.toDate() : null; return d ? (d.getMonth()+1) + '/' + d.getDate() + ' ' + d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}) : ''; }catch(e){ return ''; } }
+function renderRsvpReport(){
+  const box = document.getElementById('rsvpLogBox');
+  const ins = [], outs = [], none = [];
+  ROSTER_NAMES.forEach(n => { const x = rsvpData[slugifyName(n)]; if(!x) none.push(n); else if(x.status === 'in') ins.push([n, rsvpDate(x)]); else outs.push([n, rsvpDate(x)]); });
+  const rows = (a, d) => a.map(x => '<div class="rr-row"><span>' + escapeHtml(d ? x[0] : x) + '</span><i>' + (d ? escapeHtml(x[1]) : '') + '</i></div>').join('') || '<div class="rr-row"><i>None</i></div>';
+  box.innerHTML = '<div><b>2027 RSVP: ' + ins.length + ' In \u00b7 ' + outs.length + ' Out \u00b7 ' + none.length + ' No answer</b></div>'
+    + '<div class="rr-h">In (' + ins.length + ')</div>' + rows(ins, true)
+    + '<div class="rr-h">Out (' + outs.length + ')</div>' + rows(outs, true)
+    + '<div class="rr-h">No answer yet (' + none.length + ')</div>' + rows(none, false)
+    + '<div style="margin-top:10px;display:flex;gap:8px;"><button type="button" class="rl-x" id="rsvpCsv">Download spreadsheet</button><button type="button" class="rl-x" id="rsvpLogClose">\u2715 Close</button></div>';
+  document.getElementById('rsvpLogClose').onclick = () => { box.style.display = 'none'; };
+  document.getElementById('rsvpCsv').onclick = () => {
+    const q = v => '"' + String(v).replace(/"/g,'""') + '"';
+    const lines = [['Name','2027 RSVP','Answered'].map(q).join(',')];
+    ROSTER_NAMES.forEach(n => { const x = rsvpData[slugifyName(n)]; lines.push([n, x ? (x.status === 'in' ? 'In' : 'Out') : 'No answer', x ? rsvpDate(x) : ''].map(q).join(',')); });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/csv'}));
+    a.download = '2027-RSVP.csv'; document.body.appendChild(a); a.click(); a.remove();
+  };
+}
+document.getElementById('banterRsvpLogBtn').addEventListener('click', () => {
+  const box = document.getElementById('rsvpLogBox');
+  if(box.style.display === 'block'){ box.style.display = 'none'; return; }
+  box.style.display = 'block'; renderRsvpReport();
+});
+initRsvp();
+
+// ---- Email click tracking: records "this player came from this email" ----
+(function(){
+  let e = '', u = '';
+  try { const q = new URLSearchParams(location.search); e = q.get('e') || ''; u = q.get('u') || ''; } catch(x){}
+  if(!/^[A-Za-z0-9_-]{1,60}$/.test(e) || !/^[a-z0-9-]{1,60}$/.test(u)) return;
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch(x){}
+  const key = 'sbEmailVisit_' + e + '_' + u;
+  try { if(localStorage.getItem(key)) return; } catch(x){}
+  let tries = 0;
+  (function go(){
+    if(!window.banterDb && typeof banterDb === 'undefined'){ if(++tries < 20) setTimeout(go, 1000); return; }
+    if(!banterDb){ if(++tries < 20) setTimeout(go, 1000); return; }
+    const nm = (ROSTER_NAMES.find(n => slugifyName(n) === u)) || '';
+    banterDb.collection('emailVisits').doc(e + '_' + u).set({ e: e, u: u, name: nm, at: firebase.firestore.FieldValue.serverTimestamp() })
+      .then(() => { try{ localStorage.setItem(key, '1'); }catch(x){} }).catch(() => {});
+  })();
+})();
+
 function hasIdentity(){ const i = getSavedIdentity(); return !!(i && i.name && i.pin); }
 function requireSignin(after, opts){
   if(hasIdentity()){ after(); return; }
