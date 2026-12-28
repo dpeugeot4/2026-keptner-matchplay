@@ -903,6 +903,19 @@ button.stat[aria-expanded="true"] .cue,button.stat[aria-expanded="true"] .cue *{
 .step .stamp.st-in{margin-left:6px}
 .paynote{margin:4px 0 2px!important}
 .dlg2{margin:4px 0 2px!important}
+
+/* players list: sections by division, dot before name */
+.dlg.dsec{display:flex;justify-content:center;margin:12px 0 4px}
+.dlg.dsec:first-of-type{margin-top:4px}
+.dlg.dsec .dh{font-size:14px;padding:4px 18px}
+.gl .cd{margin:0!important;width:12px!important;height:12px!important}
+.gl .h{margin-left:auto!important;min-width:3em;text-align:right}
+
+.gl.gl2{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:0 22px}
+@media (max-width:640px){.gl.gl2 .n{display:none}.gl.gl2 div{white-space:nowrap}.gl.gl2{gap:0 14px}.gl.gl2 div{gap:6px;font-size:13px;padding:6px 0}.gl.gl2 .cd{width:10px!important;height:10px!important}.gl.gl2 .h{font-size:12px;min-width:2.6em}}
+@media (max-width:380px){.gl.gl2{gap:0 10px}.gl.gl2 div{font-size:12px;gap:5px}.gl.gl2 .h{font-size:11.5px;min-width:2.4em}}
+@media (max-width:640px){.gl.gl2 div{gap:0}}
+.gl.gl2 .n{margin-right:10px}
 </style>
 </head>
 <body>
@@ -1312,9 +1325,7 @@ function build(k){
   var h='';
   if(k==='players'){
     h=head('36 Players and GHIN Handicaps');
-    h+='<div class="gl">';
-    h=h.replace('<div class="gl">','<div class="dlg">'+DN.map(function(n,k){return '<span class="dh c'+k+'">'+n+'</span>'}).join('')+'</div><div class="gl">');var i=0;DIV.forEach(function(d){d.forEach(function(p){i++;h+='<div><span class="n">'+i+'</span><span>'+short(p.name)+'</span><i class="cd c'+p.d+'" title="'+DN[p.d]+'"></i><span class="h">'+f1(p.h)+'</span></div>'})});
-    h+='</div>';
+    var i=0;DIV.forEach(function(d,di){h+='<div class="dlg dsec"><span class="dh c'+di+'">'+DN[di]+' Division</span></div><div class="gl gl2">';d.forEach(function(p){i++;h+='<div><span class="n">'+i+'</span><span>'+short(p.name)+'</span><span class="h">'+f1(p.h)+'</span></div>'});h+='</div>'});
   } else if(k==='divisions'){
     h=head('4 Divisions - 9 Players Each - Grouped by GHIN Handicap');
     h+='<div class="dcols">';
