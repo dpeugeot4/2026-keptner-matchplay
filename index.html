@@ -1541,6 +1541,14 @@ const ROSTER_NAMES = [
 function slugifyName(name){
   return name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
 }
+// Who is this phone? The saved League Chatter name, or (inside an email app's built-in browser,
+// which forgets everything) the player named in the email link that was just clicked.
+function seenWho(){
+  var id = null; try { id = getSavedIdentity(); } catch(e){}
+  if(id && id.name) return { name: id.name, slug: slugifyName(id.name) };
+  var sl = window.sbEmailSlug || ''; try { sl = sl || localStorage.getItem('sbEmailSlug') || ''; } catch(e){}
+  return /^[a-z0-9-]{1,60}$/.test(sl) ? { name: '', slug: sl } : null;
+}
 
 function openResetPinModal(){
   document.getElementById('banterResetPinNameInput').value = '';
@@ -1937,28 +1945,31 @@ function showLeagueAlert(id, kind){
 window.remoteSeen = { btn:'', pin:'', read:[] };
 function saveSeenRemote(field, id){
   try {
-    const me = (getSavedIdentity() || {}).name;
-    if(!me || !id || !banterDb) return;
-    const ref = banterDb.collection('banterPlayers').doc(slugifyName(me));
+    const who = seenWho();
+    if(!who || !id || !banterDb) return;
+    const base = who.name ? { name: who.name } : {};
+    const ref = banterDb.collection('banterPlayers').doc(who.slug);
     if(field === 'read'){
       if(window.remoteSeen.read.indexOf(id) < 0) window.remoteSeen.read.push(id);
-      ref.set({ name: me, seen_read: firebase.firestore.FieldValue.arrayUnion(id), seen_at: firebase.firestore.FieldValue.serverTimestamp() }, { merge:true }).catch(()=>{});
+      ref.set(Object.assign({}, base, { seen_read: firebase.firestore.FieldValue.arrayUnion(id), seen_at: firebase.firestore.FieldValue.serverTimestamp() }), { merge:true }).catch(()=>{});
     } else {
       window.remoteSeen[field] = id;
-      ref.set({ name: me, ['seen_' + field]: id }, { merge:true }).catch(()=>{});
+      ref.set(Object.assign({}, base, { ['seen_' + field]: id }), { merge:true }).catch(()=>{});
     }
   } catch(e){}
 }
 async function loadSeenRemote(){
   try {
-    const me = (getSavedIdentity() || {}).name;
-    if(!me || !banterDb) return;
-    const d = await banterDb.collection('banterPlayers').doc(slugifyName(me)).get();
+    const who = seenWho();
+    if(!who || !banterDb) return;
+    const d = await banterDb.collection('banterPlayers').doc(who.slug).get();
     if(!d.exists) return;
     const x = d.data() || {};
-    window.remoteSeen = { btn: x.seen_btn || '', pin: x.seen_pin || '', read: Array.isArray(x.seen_read) ? x.seen_read.slice() : [] };
+    window.remoteSeen = { btn: x.seen_btn || '', pin: x.seen_pin || '', read: Array.isArray(x.seen_read) ? x.seen_read.slice() : [], ios_home: x.seen_ios_home || '', ios_chat: x.seen_ios_chat || '' };
     showLeagueAlert(currentLeagueId);
     if(window.lastBanterSnap) renderLeagueBar(window.lastBanterSnap);
+    try { updateIosInstall(); } catch(e){}
+    try { updateAlertsPrompt(); } catch(e){}
   } catch(e){}
 }
 setTimeout(loadSeenRemote, 1500);
@@ -2618,6 +2629,8 @@ initRsvp();
   let e = '', u = '';
   try { const q = new URLSearchParams(location.search); e = q.get('e') || ''; u = q.get('u') || ''; } catch(x){}
   if(!/^[A-Za-z0-9_-]{1,60}$/.test(e) || !/^[a-z0-9-]{1,60}$/.test(u)) return;
+  window.sbEmailSlug = u;
+  try { localStorage.setItem('sbEmailSlug', u); } catch(x){}
   try { history.replaceState(null, '', location.pathname + location.hash); } catch(x){}
   try { localStorage.setItem('sbPendingTag', JSON.stringify({e:e,u:u})); } catch(x){}
   const key = 'sbEmailVisit_' + e + '_' + u;
@@ -2692,9 +2705,10 @@ function iosBoxHtml(){ return '<button type="button" class="ios-x" aria-label="C
 function iosBoxWire(el, key){
   var x = el.querySelector('.ios-x'), n = el.querySelector('.ios-never');
   x.addEventListener('click', function(){ iosClosedNow[key] = 1; el.style.display = 'none'; });
-  n.addEventListener('click', function(){ try { localStorage.setItem(key, '1'); } catch(e){} el.style.display = 'none'; });
+  n.addEventListener('click', function(){ try { localStorage.setItem(key, '1'); } catch(e){} saveSeenRemote(iosField(key), '1'); el.style.display = 'none'; });
 }
-function iosBoxHidden(key){ var g = false; try { g = !!localStorage.getItem(key); } catch(e){} return g || !!iosClosedNow[key]; }
+function iosField(key){ return key === IOS_BANNER_KEY ? 'ios_home' : 'ios_chat'; }
+function iosBoxHidden(key){ var g = false; try { g = !!localStorage.getItem(key); } catch(e){} return g || !!iosClosedNow[key] || !!(window.remoteSeen && window.remoteSeen[iosField(key)]); }
 function updateIosInstall(){
   const el = document.getElementById('iosInstall'); if(!el) return;
   if(!isIosDevice() || isStandaloneApp() || iosBoxHidden(IOS_BANNER_KEY)){ el.style.display = 'none'; return; }
