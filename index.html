@@ -1078,18 +1078,17 @@ button.stat[aria-expanded="true"] .cue,button.stat[aria-expanded="true"] .cue *{
       <div class="banter-pin-modal-error" id="emError" style="display:none;"></div>
       <div class="em-actions">
         <button type="button" class="banter-pin-cancel-btn" id="emCancel">Cancel</button>
-        <button type="button" class="em-ghost" id="emPreview">Preview</button>
-        <button type="button" class="cb-btn gold" id="emSend">Send</button>
+        <button type="button" class="cb-btn gold" id="emPreview">Preview Email</button>
       </div>
     </div>
     <div id="emPrevPane" style="display:none;">
       <div class="banter-pin-modal-title">Preview</div>
       <div class="em-prev-subj"><b>Subject:</b> <span id="emPrevSubj"></span></div>
       <div class="em-prev-frame" id="emPrevFrame"></div>
-      <div class="em-note">Each member sees their own first name in the greeting.</div>
+      <div class="em-note">Each member sees their own first name in the greeting. Nothing is posted until you approve.</div>
       <div class="em-actions">
         <button type="button" class="banter-pin-cancel-btn" id="emBack">Back</button>
-        <button type="button" class="cb-btn gold" id="emSend2">Send</button>
+        <button type="button" class="cb-btn gold" id="emSend2">Approve &amp; Post</button>
       </div>
     </div>
   </div>
@@ -2046,7 +2045,7 @@ function openEmailPopup(kind, by, text){
     function done(val){
       ov.classList.remove('open');
       chipsEl.onclick = subj.oninput = tz.oninput = null;
-      ['emCancel','emPreview','emSend','emBack','emSend2'].forEach(id => document.getElementById(id).onclick = null);
+      ['emCancel','emPreview','emBack','emSend2'].forEach(id => document.getElementById(id).onclick = null);
       resolve(val);
     }
     function collect(){
@@ -2073,7 +2072,6 @@ function openEmailPopup(kind, by, text){
       document.getElementById('emEdit').style.display = '';
     };
     const send = () => { const v = collect(); if(v) done(v); };
-    document.getElementById('emSend').onclick = send;
     document.getElementById('emSend2').onclick = send;
     syncChips(); syncCount();
     ov.classList.add('open');
@@ -2220,7 +2218,7 @@ async function postBanterComment(){
       window._emailChosen = null;
       errorEl.textContent = 'Something went wrong posting that — try again.'; errorEl.style.display='block';
     }
-    postBtn.disabled = false; postBtn.textContent = 'Post';
+    postBtn.disabled = false; refreshPostLabel();
     return;
   }
 
@@ -2272,6 +2270,14 @@ document.getElementById('banterPinContinueBtn').addEventListener('click', async 
 function updateBanterCharCount(){
   const text = document.getElementById('banterText').value;
   document.getElementById('banterCharCount').textContent = (280 - text.length);
+  refreshPostLabel();
+}
+// A League email post is not posted from the first button: it opens the email preview, and posting happens on approval.
+function refreshPostLabel(){
+  const b = document.getElementById('banterPostBtn'); if(!b || b.disabled) return;
+  let lg = false;
+  try { lg = !!extractMentions(document.getElementById('banterText').value, document.getElementById('banterName').value.trim()).league; } catch(e){}
+  b.textContent = lg ? 'Email Preview' : 'Post';
 }
 
 function formatBanterTime(ts){
